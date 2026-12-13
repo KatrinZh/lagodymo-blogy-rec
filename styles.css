@@ -337,7 +337,7 @@ header, main, footer { position: relative; z-index: 1; }
   color: var(--ink);
 }
 
-.player { display: flex; flex-direction: column; gap: 10px; }
+.player { display: block; }
 .player__frame {
   position: relative;
   border-radius: 16px;
@@ -378,27 +378,102 @@ header, main, footer { position: relative; z-index: 1; }
 .player__frame--empty .video__play { opacity: .6; }
 .player__cover:hover .video__play { transform: translate(-50%, -50%) scale(1.06); }
 
-.player__speed {
-  display: flex;
+/* Панель керування плеєра */
+.player__frame--video { background: #000; outline: none; }
+.player__frame--video video { object-fit: contain; }
+.player__frame.is-fullscreen { border-radius: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.player__frame.is-idle { cursor: none; }
+.pc {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 3;
+  padding: 18px 8px 4px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .65));
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+.player__frame.is-started .pc { opacity: 1; pointer-events: auto; }
+.player__frame.is-idle .pc { opacity: 0; pointer-events: none; }
+.pc__row { display: flex; align-items: center; gap: 2px; }
+.pc__spacer { flex: 1; }
+.pc__btn {
+  display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.player__speed-title { font-size: 13px; color: var(--muted); margin-right: 2px; }
-.player__speed-btn {
-  font: inherit;
-  font-size: 13px;
-  line-height: 18px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #fff;
-  color: var(--ink-2);
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
   cursor: pointer;
-  transition: background-color .2s, color .2s, border-color .2s;
+  font: 600 13px/1 var(--font-body);
 }
-.player__speed-btn:hover { border-color: var(--muted-2); }
-.player__speed-btn.is-active { background: var(--red); border-color: var(--red); color: #fff; }
+.pc__btn svg { width: 22px; height: 22px; }
+.pc__btn:hover, .pc__btn:focus-visible { background: rgba(255, 255, 255, .16); outline: none; }
+.pc__time { font-size: 12px; line-height: 1; margin-left: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: .9; }
+.pc__speed { position: relative; }
+.pc__speed-btn { min-width: 44px; border: 1px solid rgba(255, 255, 255, .45); height: 28px; border-radius: 999px; }
+.pc__menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(30, 30, 28, .92);
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+.pc__menu[hidden] { display: none; }
+.pc__menu-item {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: 400 13px/1 var(--font-body);
+  white-space: nowrap;
+  padding: 8px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pc__menu-item:hover { background: rgba(255, 255, 255, .12); }
+.pc__menu-item.is-active { background: var(--red); }
+.pc__progress { padding: 0 6px; }
+.pc__seek {
+  --p: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pc__seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--red) var(--p), rgba(255, 255, 255, .35) var(--p));
+}
+.pc__seek::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .35); }
+.pc__seek::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--red); }
+.pc__seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+}
+.pc__seek::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 0; }
+.is-fullscreen .pc { padding: 24px 20px 12px; }
+.is-fullscreen .pc__btn svg { width: 26px; height: 26px; }
 
 .video__play {
   position: absolute;

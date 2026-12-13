@@ -32,9 +32,25 @@
   }
 
   // ---------- Відеоплеєр ----------
+  var ICONS = {
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>',
+    vol: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    fs: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    fsExit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  function fmtTime(t) {
+    if (!isFinite(t) || t < 0) t = 0;
+    t = Math.floor(t);
+    var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function speedLabel(s) { return String(s).replace(".", ",") + "×"; }
+
   function buildPlayer(root, day, index) {
     var frame = $(".player__frame", root);
-    var speed = $(".player__speed", root);
     var url = (day.video || "").trim();
     var poster = day.poster || "assets/video-thumb.jpg";
     var label = "День " + (index + 1) + " · запис";
@@ -47,7 +63,6 @@
       iframe.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
       iframe.allowFullscreen = true;
       frame.appendChild(iframe);
-      speed.remove();
       return;
     }
 
@@ -59,15 +74,15 @@
       frame.insertAdjacentHTML("beforeend",
         '<span class="video__play" aria-hidden="true"></span>' +
         '<span class="video__label">Відео скоро з’явиться</span>');
-      speed.remove();
       return;
     }
 
+    frame.classList.add("player__frame--video");
     var video = document.createElement("video");
-    video.controls = true;
     video.preload = "metadata";
     video.playsInline = true;
     video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
     video.setAttribute("controlslist", "nodownload");
     video.poster = poster;
     video.src = url;
@@ -82,41 +97,148 @@
     cover.innerHTML = '<span class="video__play" aria-hidden="true"></span><span class="video__label">' + label + "</span>";
     cover.style.backgroundImage = "linear-gradient(rgba(38,38,36,.05), rgba(38,38,36,.55)), url(\"" + poster.replace(/"/g, "%22") + "\")";
     frame.appendChild(cover);
-    cover.addEventListener("click", function () {
-      video.play();
-    });
-    video.addEventListener("play", function () {
-      cover.hidden = true;
-      // Лише одне відео грає одночасно
-      $all("video").forEach(function (v) { if (v !== video) v.pause(); });
-    });
 
-    var title = document.createElement("span");
-    title.className = "player__speed-title";
-    title.textContent = "Швидкість";
-    speed.appendChild(title);
-    SPEEDS.forEach(function (s) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "player__speed-btn" + (s === 1 ? " is-active" : "");
-      b.textContent = String(s).replace(".", ",") + "×";
-      b.setAttribute("aria-pressed", s === 1 ? "true" : "false");
-      b.addEventListener("click", function () {
-        video.playbackRate = s;
-        $all(".player__speed-btn", speed).forEach(function (x) {
-          x.classList.toggle("is-active", x === b);
-          x.setAttribute("aria-pressed", x === b ? "true" : "false");
-        });
+    // Панель керування
+    var bar = document.createElement("div");
+    bar.className = "pc";
+    bar.innerHTML =
+      '<div class="pc__progress"><input type="range" class="pc__seek" min="0" max="1000" step="1" value="0" aria-label="Перемотування"></div>' +
+      '<div class="pc__row">' +
+        '<button type="button" class="pc__btn pc__play" aria-label="Відтворити">' + ICONS.play + '</button>' +
+        '<button type="button" class="pc__btn pc__mute" aria-label="Вимкнути звук">' + ICONS.vol + '</button>' +
+        '<span class="pc__time"><span class="pc__cur">0:00</span> / <span class="pc__dur">0:00</span></span>' +
+        '<span class="pc__spacer"></span>' +
+        '<div class="pc__speed">' +
+          '<button type="button" class="pc__btn pc__speed-btn" aria-haspopup="true" aria-expanded="false" aria-label="Швидкість відтворення">1×</button>' +
+          '<div class="pc__menu" role="menu" hidden></div>' +
+        '</div>' +
+        '<button type="button" class="pc__btn pc__fs" aria-label="На весь екран">' + ICONS.fs + '</button>' +
+      '</div>';
+    frame.appendChild(bar);
+
+    var playBtn = $(".pc__play", bar), muteBtn = $(".pc__mute", bar), fsBtn = $(".pc__fs", bar);
+    var seek = $(".pc__seek", bar), cur = $(".pc__cur", bar), dur = $(".pc__dur", bar);
+    var speedBtn = $(".pc__speed-btn", bar), menu = $(".pc__menu", bar);
+
+    SPEEDS.forEach(function (sp) {
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "pc__menu-item" + (sp === 1 ? " is-active" : "");
+      item.setAttribute("role", "menuitemradio");
+      item.setAttribute("aria-checked", sp === 1 ? "true" : "false");
+      item.textContent = speedLabel(sp);
+      item.addEventListener("click", function (e) {
+        e.stopPropagation();
+        video.playbackRate = sp;
+        closeMenu();
       });
-      speed.appendChild(b);
+      menu.appendChild(item);
     });
-    // Якщо швидкість змінили через меню браузера
+    function closeMenu() { menu.hidden = true; speedBtn.setAttribute("aria-expanded", "false"); }
+    speedBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menu.hidden = !menu.hidden;
+      speedBtn.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+      showControls();
+    });
+    document.addEventListener("click", function (e) { if (!bar.contains(e.target)) closeMenu(); });
     video.addEventListener("ratechange", function () {
-      $all(".player__speed-btn", speed).forEach(function (x, i) {
+      speedBtn.textContent = speedLabel(video.playbackRate);
+      $all(".pc__menu-item", menu).forEach(function (x, i) {
         var on = SPEEDS[i] === video.playbackRate;
         x.classList.toggle("is-active", on);
-        x.setAttribute("aria-pressed", on ? "true" : "false");
+        x.setAttribute("aria-checked", on ? "true" : "false");
       });
+    });
+
+    function toggle() { if (video.paused || video.ended) video.play(); else video.pause(); }
+    cover.addEventListener("click", function () { video.play(); });
+    playBtn.addEventListener("click", toggle);
+    video.addEventListener("click", function () { if (!menu.hidden) closeMenu(); else toggle(); });
+
+    video.addEventListener("play", function () {
+      cover.hidden = true;
+      frame.classList.add("is-started");
+      playBtn.innerHTML = ICONS.pause; playBtn.setAttribute("aria-label", "Пауза");
+      $all("video").forEach(function (v) { if (v !== video) v.pause(); });
+      scheduleHide();
+    });
+    video.addEventListener("pause", function () {
+      playBtn.innerHTML = ICONS.play; playBtn.setAttribute("aria-label", "Відтворити");
+      showControls();
+    });
+
+    muteBtn.addEventListener("click", function () { video.muted = !video.muted; });
+    video.addEventListener("volumechange", function () {
+      muteBtn.innerHTML = video.muted ? ICONS.mute : ICONS.vol;
+      muteBtn.setAttribute("aria-label", video.muted ? "Увімкнути звук" : "Вимкнути звук");
+    });
+
+    var seeking = false;
+    function paintSeek() {
+      var p = video.duration ? video.currentTime / video.duration : 0;
+      if (!seeking) seek.value = Math.round(p * 1000);
+      seek.style.setProperty("--p", (seek.value / 10) + "%");
+      cur.textContent = fmtTime(video.currentTime);
+    }
+    video.addEventListener("loadedmetadata", function () { dur.textContent = fmtTime(video.duration); paintSeek(); });
+    video.addEventListener("timeupdate", paintSeek);
+    seek.addEventListener("input", function () {
+      seeking = true;
+      if (video.duration) video.currentTime = seek.value / 1000 * video.duration;
+      seek.style.setProperty("--p", (seek.value / 10) + "%");
+      cur.textContent = fmtTime(seek.value / 1000 * (video.duration || 0));
+    });
+    seek.addEventListener("change", function () { seeking = false; });
+
+    // На весь екран: уся рамка з панеллю (швидкість лишається доступною)
+    function isFs() { return (document.fullscreenElement || document.webkitFullscreenElement) === frame; }
+    fsBtn.addEventListener("click", function () {
+      if (isFs()) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else if (frame.requestFullscreen) {
+        frame.requestFullscreen();
+      } else if (frame.webkitRequestFullscreen) {
+        frame.webkitRequestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        // iPhone: системний плеєр, у ньому теж є вибір швидкості
+        video.webkitEnterFullscreen();
+      }
+    });
+    function onFs() {
+      var on = isFs();
+      frame.classList.toggle("is-fullscreen", on);
+      fsBtn.innerHTML = on ? ICONS.fsExit : ICONS.fs;
+      fsBtn.setAttribute("aria-label", on ? "Вийти з повноекранного режиму" : "На весь екран");
+    }
+    document.addEventListener("fullscreenchange", onFs);
+    document.addEventListener("webkitfullscreenchange", onFs);
+
+    // Панель ховається під час перегляду, з'являється від руху чи дотику
+    var hideId;
+    function showControls() {
+      frame.classList.remove("is-idle");
+      scheduleHide();
+    }
+    function scheduleHide() {
+      clearTimeout(hideId);
+      hideId = setTimeout(function () {
+        if (!video.paused && menu.hidden) frame.classList.add("is-idle");
+      }, 2600);
+    }
+    ["mousemove", "touchstart", "focusin"].forEach(function (ev) {
+      frame.addEventListener(ev, showControls, { passive: true });
+    });
+
+    // Клавіатура
+    frame.tabIndex = -1;
+    frame.addEventListener("keydown", function (e) {
+      if (e.target.tagName === "INPUT") return;
+      if (e.key === " " || e.key === "k") { e.preventDefault(); toggle(); }
+      else if (e.key === "ArrowRight") { video.currentTime = Math.min(video.duration || 0, video.currentTime + 10); }
+      else if (e.key === "ArrowLeft") { video.currentTime = Math.max(0, video.currentTime - 10); }
+      else if (e.key === "f") { fsBtn.click(); }
+      else if (e.key === "Escape") { closeMenu(); }
     });
   }
 
