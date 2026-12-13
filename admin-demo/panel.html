@@ -68,6 +68,13 @@
         <label class="field"><span>Заголовок таймера</span><input type="text" name="timerTitle" value="Запис доступний ще:"></label>
         <label class="field"><span>Текст, коли час вийшов</span><input type="text" name="timerEndedText" value="Доступ до запису завершено"></label>
       </div>
+            <div class="field"><span style="display:block;font-weight:600;margin-bottom:4px">Коли час вийде</span>
+        <label class="toggle"><input type="radio" name="onTimerEnd" value="nothing" checked=""> Нічого не робити, лише показати текст</label>
+        <label class="toggle"><input type="radio" name="onTimerEnd" value="hideVideos"> Сховати записи (відео, презентації й кнопки «День 1 / День 2»)</label>
+        <label class="toggle"><input type="radio" name="onTimerEnd" value="redirect"> Перенаправити на інший сайт</label>
+        <input type="text" name="redirectUrl" value="" placeholder="https://…" style="margin-top:6px">
+        <small>Адреса для перенаправлення. Спрацює одразу після нуля на таймері, а також для всіх, хто відкриє сторінку пізніше.</small>
+      </div>
       <label class="field"><span>Червона плашка</span><input type="text" name="badge" value="ЗАПИС ІНТЕНСИВУ  ·  21–22 ГРУДНЯ  ·  2 ДНІ"></label>
     </div>
 
@@ -249,7 +256,8 @@
   try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
   if (saved) {
     set("deadline", toLocalInput(saved.deadline));
-    ["timerTitle", "timerEndedText", "badge"].forEach(function (k) { set(k, saved[k]); });
+    ["timerTitle", "timerEndedText", "badge", "redirectUrl"].forEach(function (k) { set(k, saved[k]); });
+    var r = form.querySelector('input[name=onTimerEnd][value="' + (saved.onTimerEnd || "nothing") + '"]'); if (r) r.checked = true;
     Object.keys(saved.blocks || {}).forEach(function (k) { setChk("blocks[" + k + "]", saved.blocks[k]); });
     ["telegram", "instagram", "email"].forEach(function (k) { set("socials[" + k + "]", (saved.socials || {})[k]); });
     ["privacy", "terms"].forEach(function (k) { set("footer[" + k + "]", (saved.footer || {})[k]); });
@@ -280,6 +288,9 @@
     c.timerTitle = val("timerTitle") || "Запис доступний ще:";
     c.timerEndedText = val("timerEndedText") || "Доступ до запису завершено";
     c.badge = val("badge");
+    var mode = form.querySelector("input[name=onTimerEnd]:checked");
+    c.onTimerEnd = mode ? mode.value : "nothing";
+    c.redirectUrl = val("redirectUrl");
     c.blocks = {};
     ["badge", "photo", "stats", "intro", "timer", "dayButtons", "days", "bonuses", "footer"].forEach(function (k) { c.blocks[k] = chk("blocks[" + k + "]"); });
     c.socials = {}; ["telegram", "instagram", "email"].forEach(function (k) { c.socials[k] = val("socials[" + k + "]"); });
@@ -319,5 +330,4 @@
   document.querySelector(".savebar .wrap").appendChild(reset);
 })();
 </script>
-
 </body></html>

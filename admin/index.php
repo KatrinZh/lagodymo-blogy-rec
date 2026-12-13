@@ -172,6 +172,12 @@ if ($authed && $action === 'save') {
         $c['timerTitle']     = clean_text((string)($_POST['timerTitle'] ?? ''), 100) ?: 'Запис доступний ще:';
         $c['timerEndedText'] = clean_text((string)($_POST['timerEndedText'] ?? ''), 150) ?: 'Доступ до запису завершено';
         $c['badge']          = clean_text((string)($_POST['badge'] ?? ''), 120);
+        $mode = (string)($_POST['onTimerEnd'] ?? 'nothing');
+        $c['onTimerEnd']  = in_array($mode, ['nothing', 'redirect', 'hideVideos'], true) ? $mode : 'nothing';
+        $c['redirectUrl'] = clean_url((string)($_POST['redirectUrl'] ?? ''));
+        if ($c['onTimerEnd'] === 'redirect' && $c['redirectUrl'] === '') {
+            $errors[] = 'Для перенаправлення вкажіть адресу сайту.';
+        }
 
         // Блоки
         $blocks = ['badge', 'photo', 'stats', 'intro', 'timer', 'dayButtons', 'days', 'bonuses', 'footer'];
@@ -358,6 +364,14 @@ function file_field(string $label, string $name, string $value, string $upload, 
       <div class="row2">
         <label class="field"><span>Заголовок таймера</span><input type="text" name="timerTitle" value="<?= h($c['timerTitle'] ?? 'Запис доступний ще:') ?>"></label>
         <label class="field"><span>Текст, коли час вийшов</span><input type="text" name="timerEndedText" value="<?= h($c['timerEndedText'] ?? 'Доступ до запису завершено') ?>"></label>
+      </div>
+      <?php $mode = $c['onTimerEnd'] ?? 'nothing'; ?>
+      <div class="field"><span style="display:block;font-weight:600;margin-bottom:4px">Коли час вийде</span>
+        <label class="toggle"><input type="radio" name="onTimerEnd" value="nothing" <?= $mode === 'nothing' ? 'checked' : '' ?>> Нічого не робити, лише показати текст</label>
+        <label class="toggle"><input type="radio" name="onTimerEnd" value="hideVideos" <?= $mode === 'hideVideos' ? 'checked' : '' ?>> Сховати записи (відео, презентації й кнопки «День 1 / День 2»)</label>
+        <label class="toggle"><input type="radio" name="onTimerEnd" value="redirect" <?= $mode === 'redirect' ? 'checked' : '' ?>> Перенаправити на інший сайт</label>
+        <input type="text" name="redirectUrl" value="<?= h($c['redirectUrl'] ?? '') ?>" placeholder="https://…" style="margin-top:6px">
+        <small>Адреса для перенаправлення. Спрацює одразу після нуля на таймері, а також для всіх, хто відкриє сторінку пізніше.</small>
       </div>
       <label class="field"><span>Червона плашка</span><input type="text" name="badge" value="<?= h($c['badge'] ?? '') ?>"></label>
     </div>

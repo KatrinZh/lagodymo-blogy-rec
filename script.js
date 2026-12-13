@@ -122,6 +122,10 @@
 
   // ---------- Рендер сторінки з content.json ----------
   function render(c) {
+    if (c.onTimerEnd === "redirect" && c.redirectUrl && Date.parse(c.deadline) <= Date.now()) {
+      onTimerEnd(c);
+      return;
+    }
     var blocks = c.blocks || {};
     $all("[data-block]").forEach(function (el) {
       var key = el.getAttribute("data-block");
@@ -195,11 +199,23 @@
     startReveal();
   }
 
+  // ---------- Що відбувається, коли час вийшов ----------
+  function onTimerEnd(c) {
+    var mode = c.onTimerEnd || "nothing";
+    var url = (c.redirectUrl || "").trim();
+    if (mode === "redirect" && url && !/^\s*(javascript|data|vbscript):/i.test(url)) {
+      location.replace(url);
+    } else if (mode === "hideVideos") {
+      $all("video").forEach(function (v) { v.pause(); });
+      $all(".records, .day-buttons").forEach(function (el) { el.hidden = true; });
+    }
+  }
+
   // ---------- Таймер ----------
   function startTimer(c) {
     var timer = $(".timer");
     var deadline = Date.parse(c.deadline);
-    if (!timer || timer.hidden || isNaN(deadline)) return;
+    if (!timer || isNaN(deadline)) return;
 
     var out = {};
     ["days", "hours", "minutes", "seconds"].forEach(function (u) {
@@ -244,6 +260,7 @@
         timer.classList.add("is-over");
         $(".timer__title", timer).textContent = c.timerEndedText || "Доступ до запису завершено";
         clearInterval(id);
+        onTimerEnd(c);
       }
     }
     tick();
