@@ -262,6 +262,14 @@
     els.forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
   }
 
+  // Демо адмінки (admin-demo/): показати збережені в браузері зміни
+  if (/[?&]demo\b/.test(location.search)) {
+    try {
+      var demo = JSON.parse(localStorage.getItem("lagodymo-demo-content") || "null");
+      if (demo) { render(demo); return; }
+    } catch (e) {}
+  }
+
   fetch("data/content.json?v=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(render)

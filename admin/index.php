@@ -298,6 +298,9 @@ function file_field(string $label, string $name, string $value, string $upload, 
   .primary { background:var(--red); border-color:var(--red); color:#fff; font-weight:600; padding:12px 22px; }
   .primary:hover { background:#a82010; }
   .danger { color: var(--red); }
+  .savebar button, .savebar .btn { white-space: nowrap; }
+  .btn { text-decoration: none; display: inline-block; }
+  @media (max-width: 420px) { .savebar .primary { padding: 10px 16px; } .savebar .wrap { gap: 8px; } }
   .savebar { position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.92); backdrop-filter: blur(8px); border-top:1px solid var(--line); }
   .savebar .wrap { padding: 12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .msg { padding:12px 16px; border-radius:12px; margin-bottom:16px; }
