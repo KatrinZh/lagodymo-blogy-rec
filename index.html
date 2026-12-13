@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body id="top">
+<div class="app">
   <div class="page-bg" aria-hidden="true"></div>
 
   <header class="header">
@@ -114,24 +115,14 @@
       </article>
     </section>
 
-    <!-- БОНУСИ -->
-    <section class="bonuses container" aria-labelledby="bonuses-title">
+    <!-- БОНУС -->
+    <section class="bonuses container" aria-label="Бонус">
       <img class="bonuses__ring" src="/assets/ring.png" alt="" width="300" height="300" />
-      <h2 class="bonuses__title" id="bonuses-title">Бонуси за $15</h2>
-      <div class="bonuses__list">
-        <a class="bonus" data-link="bonus1" href="#" target="_blank" rel="noopener">
-          <img class="bonus__icon" src="/assets/gift.png" alt="" width="56" height="56" />
-          <span class="bonus__text"><span>Бонус 1</span><span>Назва бонусу — посилання →</span></span>
-        </a>
-        <a class="bonus" data-link="bonus2" href="#" target="_blank" rel="noopener">
-          <img class="bonus__icon" src="/assets/gift.png" alt="" width="56" height="56" />
-          <span class="bonus__text"><span>Бонус 2</span><span>Назва бонусу — посилання →</span></span>
-        </a>
-        <a class="bonus" data-link="bonus3" href="#" target="_blank" rel="noopener">
-          <img class="bonus__icon" src="/assets/gift.png" alt="" width="56" height="56" />
-          <span class="bonus__text"><span>Бонус 3</span><span>Назва бонусу — посилання →</span></span>
-        </a>
-      </div>
+      <a class="bonus" data-link="bonus1" href="#" target="_blank" rel="noopener">
+        <img class="bonus__icon" src="/assets/gift.png" alt="" width="56" height="56" />
+        <span class="bonus__text">Практика: як знайти свою унікальність і&nbsp;суперсилу</span>
+        <span class="bonus__arrow" aria-hidden="true">→</span>
+      </a>
     </section>
   </main>
 
@@ -149,6 +140,8 @@
       </a>
     </div>
   </footer>
+
+</div>
 
   <script src="/config.js"></script>
   <script src="/script.js"></script>

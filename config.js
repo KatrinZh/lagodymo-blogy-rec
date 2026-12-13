@@ -16,9 +16,7 @@ window.SITE_CONFIG = {
     day2Video: "",
     day2Slides: "",
 
-    bonus1: "",
-    bonus2: "",
-    bonus3: "",
+    bonus1: "", // Практика: як знайти свою унікальність і суперсилу
 
     privacy: "",
     terms: "",
