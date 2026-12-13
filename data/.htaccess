@@ -1,0 +1,15 @@
+# Файл з хешем пароля адмінки недоступний з браузера
+<FilesMatch "^(auth\.php|.*\.tmp-.*)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+<IfModule mod_headers.c>
+  <Files "content.json">
+    Header set Cache-Control "no-store"
+  </Files>
+</IfModule>
