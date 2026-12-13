@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="uk"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Демо адмінки · Лагодимо блоги</title>
+<style>
+  :root { --red:#bd2612; --ink:#252522; --muted:#6f6f6e; --line:#dfdfdf; --bg:#f2f2f2; --card:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 120px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom: 20px; }
+  .top a { color: var(--red); }
+  .card { background:var(--card); border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 6px 20px -10px rgba(0,0,0,.15); }
+  .field { display:block; margin-bottom: 14px; }
+  .field > span:first-child { display:block; font-weight:600; margin-bottom:4px; }
+  input[type=text], input[type=password], input[type=datetime-local], textarea {
+    width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff;
+  }
+  textarea { min-height: 64px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid rgba(189,38,18,.35); border-color: var(--red); }
+  .upload { display:block; font-size:13px; color:var(--muted); margin-top:6px; }
+  .upload input { font-size: 13px; max-width: 100%; }
+  small { display:block; color:var(--muted); font-size:13px; margin-top:4px; }
+  .open { font-weight: 400; font-size: 13px; color: var(--red); margin-left: 6px; }
+  .toggle { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #f0f0f0; cursor:pointer; }
+  .toggle:last-child { border-bottom:0; }
+  .toggle input { width:20px; height:20px; accent-color: var(--red); }
+  .item { border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; background:#fcfcfb; }
+  .item-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap: wrap; }
+  .item-head strong { font-size: 16px; }
+  .actions { display:flex; gap:6px; flex-wrap: wrap; }
+  button, .btn { font:inherit; border-radius:999px; padding:8px 14px; border:1px solid var(--line); background:#fff; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:#bbb; }
+  .primary { background:var(--red); border-color:var(--red); color:#fff; font-weight:600; padding:12px 22px; }
+  .primary:hover { background:#a82010; }
+  .danger { color: var(--red); }
+  .savebar button, .savebar .btn { white-space: nowrap; }
+  .btn { text-decoration: none; display: inline-block; }
+  @media (max-width: 420px) { .savebar .primary { padding: 10px 16px; } .savebar .wrap { gap: 8px; } }
+  .savebar { position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.92); backdrop-filter: blur(8px); border-top:1px solid var(--line); }
+  .savebar .wrap { padding: 12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .msg { padding:12px 16px; border-radius:12px; margin-bottom:16px; }
+  .ok { background:#e8f5e9; color:#1b5e20; }
+  .err { background:#fdecea; color:#8a1c0f; }
+  .login { max-width: 380px; margin: 12vh auto; }
+  .row2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body><div style="background:#252522;color:#fff;padding:10px 16px;font-size:14px;text-align:center"><b>Демо адмінки.</b> Зміни зберігаються лише у вашому браузері, файли тут не завантажуються. Справжня адмінка працює на хостингу за адресою <b>/admin/</b>.</div>
+  <div class="wrap login">
+    <div class="card">
+      <h1>Адмінка</h1>
+      <p style="color:var(--muted);margin-top:0">Лагодимо блоги · запис інтенсиву</p>
+                    <form id="demoLogin">
+          
+          <input type="hidden" name="action" value="login">
+          <p style="margin-top:0;color:#6f6f6e">У демо підходить будь-який пароль. На хостингу пароль ви придумаєте самі під час першого входу.</p><label class="field"><span>Пароль</span><input type="password" name="password" autocomplete="current-password" required="" autofocus=""></label>
+          <button class="primary" type="submit">Увійти</button>
+        </form>
+          </div>
+  </div>
+
+
+<script>
+document.getElementById("demoLogin").addEventListener("submit", function (e) {
+  e.preventDefault();
+  sessionStorage.setItem("lagodymo-demo-auth", "1");
+  location.href = "panel.html";
+});
+</script>
+</body></html>
