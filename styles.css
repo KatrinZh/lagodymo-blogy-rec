@@ -160,11 +160,10 @@ header, main, footer { position: relative; z-index: 1; }
 .hero__word--2 { text-align: right; margin-top: -2px; }
 .hero__cassette {
   position: absolute;
-  left: 19px;
-  top: 46px;
-  width: 134px;
+  left: 24px;
+  top: 40px;
+  width: 118px;
   height: auto;
-  transform: rotate(-6deg);
   z-index: 0;
 }
 
@@ -310,7 +309,7 @@ header, main, footer { position: relative; z-index: 1; }
   display: grid;
   gap: 16px;
   padding-top: 48px;
-  padding-bottom: 39px;
+  padding-bottom: 0;
 }
 .day-card {
   display: flex;
@@ -409,8 +408,8 @@ header, main, footer { position: relative; z-index: 1; }
 /* ---------- Бонус ---------- */
 .bonuses {
   position: relative;
-  padding-top: 15px;
-  padding-bottom: 15px;
+  padding-top: 32px;
+  padding-bottom: 32px;
 }
 .bonuses__ring {
   position: absolute;
@@ -480,4 +479,66 @@ header, main, footer { position: relative; z-index: 1; }
   .timer__cell { width: 52px; }
   .timer__value { font-size: 30px; }
   .badge { font-size: 11px; }
+}
+
+/* ---------- Анімації ---------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-6px) rotate(-2deg); }
+}
+@keyframes pulse {
+  0%   { box-shadow: inset -2px -1px 2px rgba(255,255,255,.55), 0 0 0 0 rgba(255,255,255,.55); }
+  70%  { box-shadow: inset -2px -1px 2px rgba(255,255,255,.55), 0 0 0 14px rgba(255,255,255,0); }
+  100% { box-shadow: inset -2px -1px 2px rgba(255,255,255,.55), 0 0 0 0 rgba(255,255,255,0); }
+}
+@keyframes shine {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to   { transform: translateX(320%) skewX(-20deg); }
+}
+@keyframes tick {
+  0%   { opacity: .35; transform: translateY(-4px); }
+  100% { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Перший екран: поява по черзі */
+  .header, .badge { animation: fade-in .6s ease both; }
+  .hero__kicker   { animation: fade-up .7s .10s cubic-bezier(.2,.7,.2,1) both; }
+  .hero__word--1  { animation: fade-up .8s .20s cubic-bezier(.2,.7,.2,1) both; }
+  .hero__word--2  { animation: fade-up .8s .35s cubic-bezier(.2,.7,.2,1) both; }
+  .hero__sub      { animation: fade-up .8s .50s cubic-bezier(.2,.7,.2,1) both; }
+  .hero__cassette { animation: fade-in .8s .45s ease both, float 5s 1.3s ease-in-out infinite; }
+
+  /* Поява блоків під час прокрутки */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.is-visible { opacity: 1; transform: none; }
+  .stats .stat.reveal:nth-child(2) { transition-delay: .1s; }
+  .stats .stat.reveal:nth-child(3) { transition-delay: .2s; }
+
+  /* Відблиск на червоних кнопках */
+  .btn--red { position: relative; overflow: hidden; }
+  .btn--red::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    animation: shine 3.6s 1.5s ease-in-out infinite;
+  }
+  .day-buttons .btn:nth-child(2)::after { animation-delay: 1.8s; }
+
+  /* Пульс кнопки відтворення */
+  .video__play { animation: pulse 2.4s ease-out infinite; }
+
+  /* Секунди таймера */
+  .timer__value.is-tick { animation: tick .35s ease-out; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bonus.reveal { transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1), box-shadow .2s ease; }
+  .bonus.reveal.is-visible:hover { transform: translateY(-2px); }
 }

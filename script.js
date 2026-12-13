@@ -14,6 +14,17 @@
     }
   });
 
+  // Поява блоків під час прокрутки
+  var reveal = document.querySelectorAll(".stat, .hero__text, .timer, .day-buttons, .day-card, .bonus, .footer__inner");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+    reveal.forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
+  }
+
   // Таймер
   var deadline = Date.parse(config.deadline);
   var timer = document.querySelector(".timer");
@@ -48,7 +59,13 @@
       seconds: s % 60,
     };
     Object.keys(values).forEach(function (u) {
-      out[u].textContent = pad(values[u]);
+      var text = pad(values[u]);
+      if (out[u].textContent !== text) {
+        out[u].textContent = text;
+        out[u].classList.remove("is-tick");
+        void out[u].offsetWidth;
+        out[u].classList.add("is-tick");
+      }
       var label = timer.querySelector('[data-label="' + u + '"]');
       if (label) label.textContent = plural(values[u], labels[u]);
     });
