@@ -84,8 +84,8 @@ ul { list-style: none; }
   pointer-events: none;
   z-index: 0;
   background:
-    url("/assets/bg-glass.jpg") center -40px / 600px auto no-repeat,
-    url("/assets/bg-light.jpg") center top / 600px auto no-repeat;
+    url("assets/bg-glass.jpg") center -40px / 600px auto no-repeat,
+    url("assets/bg-light.jpg") center top / 600px auto no-repeat;
   background-blend-mode: multiply;
   opacity: 0.9;
   -webkit-mask-image: linear-gradient(#000 70%, transparent);
