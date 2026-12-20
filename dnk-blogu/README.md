@@ -18,4 +18,4 @@
 
 ## Хостинг
 
-Залити вміст цієї папки в корінь сайту (`public_html`). `index.html` має лежати одразу в корені.
+Залити вміст цієї папки в корінь сайту (`public_html`): `index.html`, `styles.css`, `script.js`, `config.js`, `reviews.js` і всю папку `assets` (разом із `assets/img` і `assets/reviews`). `index.html` має лежати одразу в корені.
