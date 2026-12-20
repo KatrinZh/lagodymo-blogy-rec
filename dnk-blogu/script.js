@@ -142,6 +142,20 @@
     }).join("");
   }
 
+  /* Поява блоків під час прокрутки: заголовки, картки, модулі тощо.
+     Сусідні елементи з'являються по черзі з невеликою затримкою. */
+  var revealSel = ".h2, .sub-h, .ex-item, .who-card, .module, .bonus, .n-card, .tariff, .inst-box, .ask, .faq-item, .video-box, .rv-banner, .rv-panel, .pr-box, .pop-text, .pop-img, .inside-img, .pr-fur, .result .h3, .not-for li, .num-list li";
+  document.querySelectorAll(revealSel).forEach(function (el) {
+    if (el.closest(".track, .hero, .site-header")) return;
+    el.classList.add("reveal");
+  });
+  document.querySelectorAll(".reveal").forEach(function (el) {
+    var i = 0, s = el.previousElementSibling;
+    while (s && i < 5) { if (s.classList.contains("reveal")) i++; else break; s = s.previousElementSibling; }
+    if (i) el.style.setProperty("--d", (i * 0.09).toFixed(2) + "s");
+  });
+  document.querySelectorAll(".tariff, .n-card, .inst-box, .who-card, .ex-item").forEach(function (el) { el.classList.add("lift"); });
+
   /* Поява блоків під час прокрутки */
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
