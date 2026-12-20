@@ -337,6 +337,7 @@ section { scroll-margin-top: 0; }
 .case-right { display: flex; flex-direction: column; gap: 8px; }
 .case-block { background: var(--bg-2); padding: 12px; }
 .case-block h5 { margin: 0 0 8px; font: 400 13px/18px var(--body); color: var(--red); }
+.case-lead h5 { margin: 0; font-size: 16px; line-height: 22px; }
 .case-block .alist { gap: 8px; color: var(--ink-2); }
 .case-block .ic { width: 18px; height: 18px; margin-top: 2px; }
 .case mark { background: #fbefc4; color: inherit; padding: 1px 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }

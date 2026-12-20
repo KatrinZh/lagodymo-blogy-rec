@@ -97,8 +97,9 @@
           (ig ? '<a class="case-ig" href="' + esc(igUrl) + '" target="_blank" rel="noopener">@' + esc(igName) + arrowIc + "</a>" : "") +
         "</div>" +
         '<div class="case-right">' + (c.blocks || []).map(function (b) {
-          return '<div class="case-block">' + (b.title ? "<h5>" + esc(b.title) + "</h5>" : "") +
-            '<ul class="alist">' + (b.items || []).map(function (it) { return "<li>" + arrowIc + "<span>" + it + "</span></li>"; }).join("") + "</ul></div>";
+          var items = b.items || [];
+          return '<div class="case-block' + (items.length ? "" : " case-lead") + '">' + (b.title ? "<h5>" + b.title + "</h5>" : "") +
+            (items.length ? '<ul class="alist">' + items.map(function (it) { return "<li>" + arrowIc + "<span>" + it + "</span></li>"; }).join("") + "</ul>" : "") + "</div>";
         }).join("") + "</div>" +
       "</article>";
     }).join("");
