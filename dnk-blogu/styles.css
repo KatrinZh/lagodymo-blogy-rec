@@ -602,8 +602,9 @@ section { scroll-margin-top: 0; }
   .vthumb { width: 100%; aspect-ratio: 350 / 500; }
   .vplay .ic { opacity: 0; }
   .trtrack { align-items: flex-start; }
-  .trtrack .tr-slide { width: 100%; display: flex; flex-direction: column; gap: 12px; }
-  .tr-slide img { width: 100%; height: auto; border: 1px solid var(--line); }
+  .trtrack .tr-slide { width: 100%; aspect-ratio: 350 / 430; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; overflow: hidden; }
+  .tr-slide img { width: 100%; height: auto; min-height: 0; border: 1px solid var(--line); }
+  .tr-slide img:only-child { width: auto; max-width: 100%; max-height: 100%; }
   .case { width: 100%; grid-template-columns: 1fr; padding: 0; border: 0; font-size: 15px; }
   .case-left { padding-right: 0; border-right: 0; }
   .case-name { font-size: 24px; line-height: 30px; padding-top: 0; }

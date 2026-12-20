@@ -70,14 +70,26 @@
   }
   var tMob = document.querySelector('[data-reviews="texts-mobile"]');
   if (tMob) {
-    /* На телефоні збираємо скріни в слайди приблизно однакової висоти */
-    var slides = [], cur = [], h = 0, LIMIT = 1.9;
-    [].concat.apply([], texts).forEach(function (t) {
-      var r = t[2] / t[1];
-      if (cur.length && h + r > LIMIT) { slides.push(cur); cur = []; h = 0; }
-      cur.push(t); h += r;
-    });
-    if (cur.length) slides.push(cur);
+    /* На телефоні збираємо скріни в слайди однакової висоти, як на plitkarka.online/reviews:
+       у кожен слайд кладемо стільки скрінів, скільки влазить у рамку 350×430 */
+    var MAX = 430 / 350, GAP = 12 / 350, AHEAD = 40;
+    var pool = [];
+    [].concat.apply([], texts).forEach(function (t) { (t[3] || [t]).forEach(function (p) { pool.push(p); }); });
+    var ratio = function (t) { return t[2] / t[1]; };
+    var slides = [];
+    while (pool.length) {
+      var cur = [pool.shift()], h = ratio(cur[0]);
+      for (;;) {
+        var best = -1, bestR = 0;
+        for (var k = 0; k < Math.min(AHEAD, pool.length); k++) {
+          var r = ratio(pool[k]);
+          if (h + GAP + r <= MAX && r > bestR) { best = k; bestR = r; }
+        }
+        if (best < 0) break;
+        cur.push(pool.splice(best, 1)[0]); h += GAP + bestR;
+      }
+      slides.push(cur);
+    }
     tMob.innerHTML = slides.map(function (sl) {
       return '<div class="tr-slide">' + sl.map(function (t) { return textImg(t, "Відгук студентки"); }).join("") + "</div>";
     }).join("");

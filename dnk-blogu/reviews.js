@@ -32,6 +32,7 @@ window.SITE_REVIEWS = {
 
   // Скріни текстових відгуків (спершу нові, з plitkarka.online/reviews). На десктопі — три колонки (як тут), на мобільному — слайдер.
   // Числа — ширина й висота картинки, щоб сторінка не стрибала під час завантаження.
+  // Дуже довгий скрін можна розрізати для телефона на частини: четвертим елементом список частин (див. 23.jpg).
   texts: [
     [ // колонка 1
       ["assets/reviews/text/dnk-01.jpg", 660, 779],
@@ -82,7 +83,7 @@ window.SITE_REVIEWS = {
       ["assets/reviews/text/dnk-20.jpg", 660, 405],
       ["assets/reviews/text/dnk-21.jpg", 660, 578],
       ["assets/reviews/text/dnk-22.jpg", 660, 624],
-      ["assets/reviews/text/23.jpg", 437, 851],
+      ["assets/reviews/text/23.jpg", 437, 851, [["assets/reviews/text/23-a.jpg", 437, 440], ["assets/reviews/text/23-b.jpg", 437, 411]]],
       ["assets/reviews/text/24.jpg", 437, 291],
       ["assets/reviews/text/25.jpg", 656, 116],
       ["assets/reviews/text/26.jpg", 656, 474],
