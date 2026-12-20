@@ -6,93 +6,93 @@
  * Щоб прибрати, видали рядок. Верстку правити не треба.
  */
 window.SITE_REVIEWS = {
-  // Відеовідгуки: poster — обкладинка (картинка 604×864), video — MP4-файл, YouTube, Vimeo або Instagram.
+  // Відеовідгуки: poster — обкладинка (картинка 720×1030), video — MP4-файл, YouTube, Vimeo або Instagram.
   // Зараз відео граються зі старого сайту, тож папку теми WordPress на хостингу поки не видаляй.
   videoBase: "https://education.plitkarka.online/wp-content/themes/plitkarka/august-course/video/",
   videos: [
-    { poster: "assets/reviews/video/01.jpg", video: "new-1.mp4" },
-    { poster: "assets/reviews/video/02.jpg", video: "new-3.mp4" },
-    { poster: "assets/reviews/video/03.jpg", video: "new-4.mp4" },
-    { poster: "assets/reviews/video/04.jpg", video: "new-6.mp4" },
-    { poster: "assets/reviews/video/05.jpg", video: "new-7.mp4" },
-    { poster: "assets/reviews/video/06.jpg", video: "new-9.mp4" },
-    { poster: "assets/reviews/video/07.jpg", video: "new-10.mp4" },
-    { poster: "assets/reviews/video/08.jpg", video: "new-10.1.mp4" },
-    { poster: "assets/reviews/video/09.jpg", video: "new-11.MP4" },
-    { poster: "assets/reviews/video/10.jpg", video: "new-11.1.MP4" },
-    { poster: "assets/reviews/video/11.jpg", video: "new-12.MP4" },
-    { poster: "assets/reviews/video/12.jpg", video: "new-13.MP4" },
-    { poster: "assets/reviews/video/13.jpg", video: "new-14.MP4" },
-    { poster: "assets/reviews/video/14.jpg", video: "new-15.MP4" },
-    { poster: "assets/reviews/video/15.jpg", video: "new-16.MP4" },
-    { poster: "assets/reviews/video/16.jpg", video: "new-17.MP4" },
-    { poster: "assets/reviews/video/17.jpg", video: "new-18.MP4" },
-    { poster: "assets/reviews/video/18.jpg", video: "new-19.MP4" }
+    { poster: "assets/reviews/video/01.webp", video: "new-1.mp4" },
+    { poster: "assets/reviews/video/02.webp", video: "new-3.mp4" },
+    { poster: "assets/reviews/video/03.webp", video: "new-4.mp4" },
+    { poster: "assets/reviews/video/04.webp", video: "new-6.mp4" },
+    { poster: "assets/reviews/video/05.webp", video: "new-7.mp4" },
+    { poster: "assets/reviews/video/06.webp", video: "new-9.mp4" },
+    { poster: "assets/reviews/video/07.webp", video: "new-10.mp4" },
+    { poster: "assets/reviews/video/08.webp", video: "new-10.1.mp4" },
+    { poster: "assets/reviews/video/09.webp", video: "new-11.MP4" },
+    { poster: "assets/reviews/video/10.webp", video: "new-11.1.MP4" },
+    { poster: "assets/reviews/video/11.webp", video: "new-12.MP4" },
+    { poster: "assets/reviews/video/12.webp", video: "new-13.MP4" },
+    { poster: "assets/reviews/video/13.webp", video: "new-14.MP4" },
+    { poster: "assets/reviews/video/14.webp", video: "new-15.MP4" },
+    { poster: "assets/reviews/video/15.webp", video: "new-16.MP4" },
+    { poster: "assets/reviews/video/16.webp", video: "new-17.MP4" },
+    { poster: "assets/reviews/video/17.webp", video: "new-18.MP4" },
+    { poster: "assets/reviews/video/18.webp", video: "new-19.MP4" }
   ],
 
   // Скріни текстових відгуків (спершу нові, з plitkarka.online/reviews). На десктопі — три колонки (як тут), на мобільному — слайдер.
   // Числа — ширина й висота картинки, щоб сторінка не стрибала під час завантаження.
-  // Дуже довгий скрін можна розрізати для телефона на частини: четвертим елементом список частин (див. 23.jpg).
+  // Дуже довгий скрін можна розрізати для телефона на частини: четвертим елементом список частин (див. 23.webp).
   texts: [
     [ // колонка 1
-      ["assets/reviews/text/dnk-01.jpg", 660, 779],
-      ["assets/reviews/text/dnk-02.jpg", 660, 403],
-      ["assets/reviews/text/dnk-03.jpg", 660, 425],
-      ["assets/reviews/text/dnk-04.jpg", 660, 493],
-      ["assets/reviews/text/dnk-05.jpg", 660, 475],
-      ["assets/reviews/text/dnk-06.jpg", 660, 404],
-      ["assets/reviews/text/dnk-07.jpg", 660, 532],
-      ["assets/reviews/text/01.jpg", 437, 306],
-      ["assets/reviews/text/02.jpg", 437, 498],
-      ["assets/reviews/text/03.jpg", 437, 310],
-      ["assets/reviews/text/04.jpg", 437, 231],
-      ["assets/reviews/text/05.jpg", 656, 347],
-      ["assets/reviews/text/06.jpg", 656, 792],
-      ["assets/reviews/text/07.jpg", 656, 257],
-      ["assets/reviews/text/08.jpg", 656, 374]
+      ["assets/reviews/text/dnk-01.webp", 684, 807],
+      ["assets/reviews/text/dnk-02.webp", 684, 418],
+      ["assets/reviews/text/dnk-03.webp", 684, 440],
+      ["assets/reviews/text/dnk-04.webp", 684, 511],
+      ["assets/reviews/text/dnk-05.webp", 684, 492],
+      ["assets/reviews/text/dnk-06.webp", 684, 419],
+      ["assets/reviews/text/dnk-07.webp", 684, 551],
+      ["assets/reviews/text/01.webp", 437, 306],
+      ["assets/reviews/text/02.webp", 437, 498],
+      ["assets/reviews/text/03.webp", 437, 310],
+      ["assets/reviews/text/04.webp", 437, 231],
+      ["assets/reviews/text/05.webp", 656, 347],
+      ["assets/reviews/text/06.webp", 656, 792],
+      ["assets/reviews/text/07.webp", 656, 257],
+      ["assets/reviews/text/08.webp", 656, 374]
     ],
     [ // колонка 2
-      ["assets/reviews/text/dnk-08.jpg", 660, 583],
-      ["assets/reviews/text/dnk-09.jpg", 660, 655],
-      ["assets/reviews/text/dnk-10.jpg", 660, 527],
-      ["assets/reviews/text/dnk-11.jpg", 660, 680],
-      ["assets/reviews/text/dnk-12.jpg", 660, 624],
-      ["assets/reviews/text/dnk-13.jpg", 660, 312],
-      ["assets/reviews/text/dnk-14.jpg", 660, 447],
-      ["assets/reviews/text/09.jpg", 438, 229],
-      ["assets/reviews/text/10.jpg", 438, 392],
-      ["assets/reviews/text/11.jpg", 438, 292],
-      ["assets/reviews/text/12.jpg", 657, 291],
-      ["assets/reviews/text/13.jpg", 657, 109],
-      ["assets/reviews/text/14.jpg", 657, 203],
-      ["assets/reviews/text/15.jpg", 657, 308],
-      ["assets/reviews/text/16.jpg", 657, 400],
-      ["assets/reviews/text/17.jpg", 657, 107],
-      ["assets/reviews/text/18.jpg", 657, 141],
-      ["assets/reviews/text/19.jpg", 657, 476],
-      ["assets/reviews/text/20.jpg", 657, 299],
-      ["assets/reviews/text/21.jpg", 657, 468],
-      ["assets/reviews/text/22.jpg", 657, 272]
+      ["assets/reviews/text/dnk-08.webp", 684, 604],
+      ["assets/reviews/text/dnk-09.webp", 684, 679],
+      ["assets/reviews/text/dnk-10.webp", 681, 544],
+      ["assets/reviews/text/dnk-11.webp", 684, 705],
+      ["assets/reviews/text/dnk-12.webp", 682, 645],
+      ["assets/reviews/text/dnk-13.webp", 681, 322],
+      ["assets/reviews/text/dnk-14.webp", 680, 461],
+      ["assets/reviews/text/09.webp", 438, 229],
+      ["assets/reviews/text/10.webp", 438, 392],
+      ["assets/reviews/text/11.webp", 438, 292],
+      ["assets/reviews/text/12.webp", 657, 291],
+      ["assets/reviews/text/13.webp", 657, 109],
+      ["assets/reviews/text/14.webp", 657, 203],
+      ["assets/reviews/text/15.webp", 657, 308],
+      ["assets/reviews/text/16.webp", 657, 400],
+      ["assets/reviews/text/17.webp", 657, 107],
+      ["assets/reviews/text/18.webp", 657, 141],
+      ["assets/reviews/text/19.webp", 657, 476],
+      ["assets/reviews/text/20.webp", 657, 299],
+      ["assets/reviews/text/21.webp", 657, 468],
+      ["assets/reviews/text/22.webp", 657, 272]
     ],
     [ // колонка 3
-      ["assets/reviews/text/dnk-15.jpg", 660, 538],
-      ["assets/reviews/text/dnk-16.jpg", 660, 579],
-      ["assets/reviews/text/dnk-17.jpg", 660, 373],
-      ["assets/reviews/text/dnk-18.jpg", 660, 749],
-      ["assets/reviews/text/dnk-19.jpg", 660, 363],
-      ["assets/reviews/text/dnk-20.jpg", 660, 405],
-      ["assets/reviews/text/dnk-21.jpg", 660, 578],
-      ["assets/reviews/text/dnk-22.jpg", 660, 624],
-      ["assets/reviews/text/23.jpg", 437, 851, [["assets/reviews/text/23-a.jpg", 437, 440], ["assets/reviews/text/23-b.jpg", 437, 411]]],
-      ["assets/reviews/text/24.jpg", 437, 291],
-      ["assets/reviews/text/25.jpg", 656, 116],
-      ["assets/reviews/text/26.jpg", 656, 474],
-      ["assets/reviews/text/27.jpg", 656, 284],
-      ["assets/reviews/text/28.jpg", 656, 635],
-      ["assets/reviews/text/29.jpg", 656, 149],
-      ["assets/reviews/text/30.jpg", 656, 291],
-      ["assets/reviews/text/31.jpg", 656, 117],
-      ["assets/reviews/text/32.jpg", 656, 234]
+      ["assets/reviews/text/dnk-15.webp", 880, 717],
+      ["assets/reviews/text/dnk-16.webp", 880, 772],
+      ["assets/reviews/text/dnk-17.webp", 880, 498],
+      ["assets/reviews/text/dnk-18.webp", 683, 775],
+      ["assets/reviews/text/dnk-19.webp", 684, 376],
+      ["assets/reviews/text/dnk-20.webp", 683, 419],
+      ["assets/reviews/text/dnk-21.webp", 679, 595],
+      ["assets/reviews/text/dnk-22.webp", 681, 644],
+      ["assets/reviews/text/23.webp", 437, 851, [["assets/reviews/text/23-a.webp", 437, 440], ["assets/reviews/text/23-b.webp", 437, 411]]],
+      ["assets/reviews/text/24.webp", 437, 291],
+      ["assets/reviews/text/25.webp", 656, 116],
+      ["assets/reviews/text/26.webp", 656, 474],
+      ["assets/reviews/text/27.webp", 656, 284],
+      ["assets/reviews/text/28.webp", 656, 635],
+      ["assets/reviews/text/29.webp", 656, 149],
+      ["assets/reviews/text/30.webp", 656, 291],
+      ["assets/reviews/text/31.webp", 656, 117],
+      ["assets/reviews/text/32.webp", 656, 234]
     ]
   ],
 
@@ -103,7 +103,7 @@ window.SITE_REVIEWS = {
   cases: [
     {
       name: "Вероніка Рогова", niche: "Продюсування", instagram: "rohova_",
-      photo: "assets/reviews/cases/rohova_.jpg", photoMobile: "assets/reviews/cases/rohova_-mob.jpg",
+      photo: "assets/reviews/cases/rohova_.webp", photoMobile: "assets/reviews/cases/rohova_-mob.webp",
       blocks: [
         { title: "Від страху проявлятися — до власного продукту, продажів і 100 000 грн доходу 🔥", items: [] },
         { title: "Стартова точка:", items: [
@@ -128,7 +128,7 @@ window.SITE_REVIEWS = {
     },
     {
       name: "Яна Когун", niche: "Маркетолог", instagram: "kohunyana",
-      photo: "assets/reviews/cases/kohunyana.jpg", photoMobile: "assets/reviews/cases/kohunyana-mob.jpg",
+      photo: "assets/reviews/cases/kohunyana.webp", photoMobile: "assets/reviews/cases/kohunyana-mob.webp",
       blocks: [
         { title: "Стартова точка:", items: [
           "Майже рік не вела блог і перестала продавати консультації та навчання",
@@ -151,7 +151,7 @@ window.SITE_REVIEWS = {
     },
     {
       name: "Оксана Грановська", niche: "Фотограф", instagram: "granovska.ph",
-      photo: "assets/reviews/cases/granovska_ph.jpg", photoMobile: "assets/reviews/cases/granovska_ph-mob.jpg",
+      photo: "assets/reviews/cases/granovska_ph.webp", photoMobile: "assets/reviews/cases/granovska_ph-mob.webp",
       blocks: [
         { title: "Було:", items: [
           "<mark>Година роботи коштувала 150 грн</mark>",
@@ -177,7 +177,7 @@ window.SITE_REVIEWS = {
     },
     {
       name: "Марія", niche: "Ілюстратор, портрети, навчання малюванню, маркетинг", instagram: "mariasw.artist",
-      photo: "assets/reviews/cases/mariasw.artist.jpg", photoMobile: "assets/reviews/cases/mariasw.artist-mob.jpg",
+      photo: "assets/reviews/cases/mariasw.artist.webp", photoMobile: "assets/reviews/cases/mariasw.artist-mob.webp",
       blocks: [
         { title: "Було:", items: [
           "Хотіла подивитися на свій блог з нової точки зору",
@@ -198,7 +198,7 @@ window.SITE_REVIEWS = {
     },
     {
       name: "Ліляня", niche: "Маркетолог, СММ, таргетолог", instagram: "gorda_smm",
-      photo: "assets/reviews/cases/gorda_smm.jpg", photoMobile: "assets/reviews/cases/gorda_smm-mob.jpg",
+      photo: "assets/reviews/cases/gorda_smm.webp", photoMobile: "assets/reviews/cases/gorda_smm-mob.webp",
       blocks: [
         { title: "Було:", items: [
           "Не було чіткого розуміння, про що вести блог і як робити його цікавим",
@@ -222,7 +222,7 @@ window.SITE_REVIEWS = {
     },
     {
       name: "Олександра Бурякова", niche: "Методолог", instagram: "oleksa.buriakova",
-      photo: "assets/reviews/cases/oleksa.buriakova.jpg", photoMobile: "assets/reviews/cases/oleksa.buriakova-mob.jpg",
+      photo: "assets/reviews/cases/oleksa.buriakova.webp", photoMobile: "assets/reviews/cases/oleksa.buriakova-mob.webp",
       blocks: [
         { title: "Було:", items: [
           "Багаторазові спроби вести блог закінчувалися паузами та вигоранням",
@@ -246,7 +246,7 @@ window.SITE_REVIEWS = {
     },
     {
       name: "Ніна Ганжара", niche: "Автор Мета Кінезіологічного Методу", instagram: "nina_ganzhara",
-      photo: "assets/reviews/cases/nina_ganzhara.jpg", photoMobile: "assets/reviews/cases/nina_ganzhara-mob.jpg",
+      photo: "assets/reviews/cases/nina_ganzhara.webp", photoMobile: "assets/reviews/cases/nina_ganzhara-mob.webp",
       blocks: [
         { title: "Було:", items: [
           "Із 2017 року навчалася на різних курсах, але щоразу припиняла навчання через 2–3 тижні",
@@ -270,8 +270,8 @@ window.SITE_REVIEWS = {
       ]
     },
     {
-      name: "Марина Рудницька", niche: "Маркетинг", instagram: "maryna_rudnytska",
-      photo: "assets/reviews/cases/maryna_rudnytska.jpg", photoMobile: "assets/reviews/cases/maryna_rudnytska-mob.jpg",
+      name: "Марина Рудницька", niche: "Маркетинг", instagram: "maryna.rudnytska",
+      photo: "assets/reviews/cases/maryna_rudnytska.webp", photoMobile: "assets/reviews/cases/maryna_rudnytska-mob.webp",
       blocks: [
         { title: "", items: [
           "До ДНК-блогу я вже проходила два навчання, але <b>саме ця методика стала фундаментом</b> для всіх моїх подальших фінансових проривів."
@@ -294,7 +294,7 @@ window.SITE_REVIEWS = {
     },
     {
       name: "Вероніка", niche: "Наставник з просування", instagram: "veronika_m_s",
-      photo: "assets/reviews/cases/veronika_m_s.jpg", photoMobile: "assets/reviews/cases/veronika_m_s-mob.jpg",
+      photo: "assets/reviews/cases/veronika_m_s.webp", photoMobile: "assets/reviews/cases/veronika_m_s-mob.webp",
       blocks: [
         { title: "", items: [
           "До ДНК-блогу я вже проходила два навчання, але <b>саме ця методика стала фундаментом</b> для всіх моїх подальших фінансових проривів."
@@ -321,8 +321,8 @@ window.SITE_REVIEWS = {
       ]
     },
     {
-      name: "Оксана Кірік", niche: "Фотограф, курс з ретуші", instagram: "okskirik",
-      photo: "assets/reviews/cases/okskirik.jpg", photoMobile: "assets/reviews/cases/okskirik-mob.jpg",
+      name: "Оксана Кірік", niche: "Фотограф, курс з ретуші", instagram: "oksana.kirik_photo",
+      photo: "assets/reviews/cases/okskirik.webp", photoMobile: "assets/reviews/cases/okskirik-mob.webp",
       blocks: [
         { title: "Стало:", items: [
           "Сформована <mark>стабільна продуктова лінійка</mark>: основний курс + мінік + цифрові матеріали",
@@ -338,8 +338,8 @@ window.SITE_REVIEWS = {
       ]
     },
     {
-      name: "Іра", niche: "Психотерапевт", instagram: "irinapsychologistua",
-      photo: "assets/reviews/cases/irinapsychologistua.jpg", photoMobile: "assets/reviews/cases/irinapsychologistua-mob.jpg",
+      name: "Іра", niche: "Психотерапевт", instagram: "irina.psychologist.ua",
+      photo: "assets/reviews/cases/irinapsychologistua.webp", photoMobile: "assets/reviews/cases/irinapsychologistua-mob.webp",
       blocks: [
         { title: "Було:", items: [
           "~1 000 підписників, повільне зростання",
@@ -368,7 +368,7 @@ window.SITE_REVIEWS = {
     },
     {
       name: "Віра Кравцова", niche: "Маркетолог, продюсер", instagram: "vira_kravtsova",
-      photo: "assets/reviews/cases/vira_kravtsova.jpg", photoMobile: "assets/reviews/cases/vira_kravtsova-mob.jpg",
+      photo: "assets/reviews/cases/vira_kravtsova.webp", photoMobile: "assets/reviews/cases/vira_kravtsova-mob.webp",
       blocks: [
         { title: "Протягом навчання", items: [
           "Я запускала курс «Алхімія мислення» коуча, це був її перший інфопродукт",
@@ -381,7 +381,7 @@ window.SITE_REVIEWS = {
     },
     {
       name: "Тетяна Ворона", niche: "Психолог", instagram: "tetyanavoronaya",
-      photo: "assets/reviews/cases/tetyanavoronaya.jpg", photoMobile: "assets/reviews/cases/tetyanavoronaya-mob.jpg",
+      photo: "assets/reviews/cases/tetyanavoronaya.webp", photoMobile: "assets/reviews/cases/tetyanavoronaya-mob.webp",
       blocks: [
         { title: "Було:", items: [
           "Блог у стані застою після довгої паузи",
@@ -411,7 +411,7 @@ window.SITE_REVIEWS = {
     },
     {
       name: "Наталя Гопчук", niche: "Експерт у сфері блогінгу та монетизації онлайн-продуктів", instagram: "nata_gopchuk",
-      photo: "assets/reviews/cases/nata_gopchuk.jpg", photoMobile: "assets/reviews/cases/nata_gopchuk-mob.jpg",
+      photo: "assets/reviews/cases/nata_gopchuk.webp", photoMobile: "assets/reviews/cases/nata_gopchuk-mob.webp",
       blocks: [
         { title: "Було:", items: [
           "Межа доходу з запусків — 80 000 грн, не вдавалося перевищити",
