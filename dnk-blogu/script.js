@@ -28,12 +28,37 @@
 
   /* Тарифи: ціни й посилання */
   var T = C.tariffs || {};
-  document.querySelectorAll("[data-price]").forEach(function (el) {
-    var t = T[el.getAttribute("data-price")]; if (t && t.price) el.textContent = t.price;
+  var now = new Date();
+  var today = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+  function priceState(t) {
+    var current = t.price || "", upcoming = [];
+    (t.next || []).slice().sort(function (a, b) { return a.from < b.from ? -1 : 1; }).forEach(function (n) {
+      if (n.from <= today) current = n.price; else upcoming.push(n);
+    });
+    return { current: current, upcoming: upcoming };
+  }
+  function cellHtml(label, price, cls) {
+    return '<div class="' + cls + '"><span class="t-date">' + label + '</span><b>' + price + '</b></div>';
+  }
+  document.querySelectorAll("[data-prices]").forEach(function (box) {
+    var t = T[box.getAttribute("data-prices")];
+    if (!t || !t.price) return;
+    var st = priceState(t);
+    // Найдорожча ціна першою, «ЗАРАЗ» завжди остання, праворуч
+    var cells = st.upcoming.slice().reverse().map(function (n) {
+      var d = n.from.split("-");
+      return cellHtml("з " + d[2] + "." + d[1], n.price, "tp");
+    });
+    cells.push(cellHtml("Зараз", st.current, "tp tp-now"));
+    var html = "";
+    for (var i = 0; i < cells.length; i += 2) {
+      var pair = cells.slice(i, i + 2);
+      html += '<div class="tp-row">' + pair.join("") + "</div>";
+    }
+    box.innerHTML = html;
   });
-  document.querySelectorAll("[data-price-later]").forEach(function (el) {
-    var t = T[el.getAttribute("data-price-later")] || {};
-    el.innerHTML = t.priceLater ? t.priceLater : '€ <span class="blank">___</span>';
+  document.querySelectorAll("[data-price]").forEach(function (el) {
+    var t = T[el.getAttribute("data-price")]; if (t && t.price) el.textContent = priceState(t).current;
   });
   document.querySelectorAll("[data-buy]").forEach(function (a) { var t = T[a.getAttribute("data-buy")] || {}; setLink(a, t.buy, true); });
   document.querySelectorAll("[data-book]").forEach(function (a) { var t = T[a.getAttribute("data-book")] || {}; setLink(a, t.book, true); });
