@@ -95,6 +95,12 @@ section { scroll-margin-top: 0; }
 .hero-tagline { font: 400 28px/36px var(--display); letter-spacing: .02em; color: var(--ink); }
 .hero-dna { width: 100%; aspect-ratio: 327 / 512; object-fit: cover; }
 .hero-note { font-size: 16px; line-height: 24px; color: var(--ink-2); }
+/* Десктоп: фото й права колонка закінчуються на рівні низу кнопок */
+@media (min-width: 1024px) {
+  .hero-photo.d-only, .hero-right { contain: size; }
+  .hero-photo.d-only > img:first-child { height: 100%; aspect-ratio: auto; object-position: center 20%; }
+  .hero-dna { flex: 1 1 0; min-height: 0; height: auto; aspect-ratio: auto; }
+}
 
 /* Ексклюзиви */
 .exclusives { background: var(--bg-2); padding: 80px 0; }
@@ -117,7 +123,13 @@ section { scroll-margin-top: 0; }
 
 /* Усередині курсу */
 .inside { padding: 80px 0; }
-.inside .split { align-items: center; }
+.inside .split { align-items: stretch; }
+.inside-img img { display: block; }
+/* Десктоп: колаж по висоті тексту, низ на рівні низу кнопок */
+@media (min-width: 1024px) {
+  .inside-img { contain: size; min-height: 480px; }
+  .inside-img img.d-only { height: 100%; object-fit: cover; object-position: center; }
+}
 .inside-text .semi { margin-top: 24px; }
 .num-list { display: grid; gap: 24px; margin-top: 32px; }
 .num-list li { display: flex; gap: 24px; align-items: flex-start; }
