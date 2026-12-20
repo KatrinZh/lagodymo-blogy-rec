@@ -343,7 +343,7 @@ section { scroll-margin-top: 0; }
 .case mark { background: #fbefc4; color: inherit; padding: 1px 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .case b { font-weight: 600; }
 .tr-desktop .btn { margin-top: 40px; letter-spacing: .2em; }
-.rv-banner { display: block; position: relative; aspect-ratio: 1360 / 280; background: url("assets/img/banner-reviews.jpg") center / cover no-repeat; margin-bottom: 40px; text-decoration: none; }
+.rv-banner { display: block; position: relative; aspect-ratio: 1360 / 280; background: url("assets/img/banner-reviews.webp") center / cover no-repeat; margin-bottom: 40px; text-decoration: none; }
 .rv-banner-txt { display: none; }
 
 /* FAQ */
