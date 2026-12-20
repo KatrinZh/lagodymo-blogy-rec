@@ -170,11 +170,21 @@
         if (dotsEl.children.length !== p) { dotsEl.innerHTML = p > 1 ? new Array(p + 1).join("<i></i>") : ""; }
         Array.prototype.forEach.call(dotsEl.children, function (d, k) { d.classList.toggle("on", k === i); });
       }
-      prevs.forEach(function (b) { b.disabled = track.scrollLeft <= 2; });
-      nexts.forEach(function (b) { b.disabled = track.scrollLeft >= max - 2; });
+      // Гортається по колу: стрілки вимикаються лише тоді, коли гортати нема чого.
+      var none = max <= 2;
+      prevs.forEach(function (b) { b.disabled = none; });
+      nexts.forEach(function (b) { b.disabled = none; });
     }
-    prevs.forEach(function (b) { b.addEventListener("click", function () { track.scrollBy({ left: -track.clientWidth, behavior: "smooth" }); }); });
-    nexts.forEach(function (b) { b.addEventListener("click", function () { track.scrollBy({ left: track.clientWidth, behavior: "smooth" }); }); });
+    prevs.forEach(function (b) { b.addEventListener("click", function () {
+      var max = track.scrollWidth - track.clientWidth;
+      if (track.scrollLeft <= 2) track.scrollTo({ left: max, behavior: "smooth" });
+      else track.scrollBy({ left: -track.clientWidth, behavior: "smooth" });
+    }); });
+    nexts.forEach(function (b) { b.addEventListener("click", function () {
+      var max = track.scrollWidth - track.clientWidth;
+      if (track.scrollLeft >= max - 2) track.scrollTo({ left: 0, behavior: "smooth" });
+      else track.scrollBy({ left: track.clientWidth, behavior: "smooth" });
+    }); });
     var raf; track.addEventListener("scroll", function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }, { passive: true });
     window.addEventListener("resize", render);
     window.addEventListener("load", render);
