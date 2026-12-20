@@ -38,6 +38,72 @@
   document.querySelectorAll("[data-buy]").forEach(function (a) { var t = T[a.getAttribute("data-buy")] || {}; setLink(a, t.buy, true); });
   document.querySelectorAll("[data-book]").forEach(function (a) { var t = T[a.getAttribute("data-book")] || {}; setLink(a, t.book, true); });
 
+  /* Відгуки й кейси з reviews.js */
+  var R = window.SITE_REVIEWS || {};
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function videoUrl(v) {
+    if (!v) return "";
+    return /^(https?:|\/|assets\/|uploads\/)/i.test(v) ? v : (R.videoBase || "") + v;
+  }
+  var arrowIc = '<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
+  var vBox = document.querySelector('[data-reviews="videos"]');
+  if (vBox) {
+    vBox.innerHTML = (R.videos || []).map(function (v, i) {
+      return '<button class="vthumb" type="button" data-video="' + esc(videoUrl(v.video)) + '" aria-label="Дивитися відеовідгук ' + (i + 1) + '">' +
+        '<img src="' + esc(v.poster) + '" alt="" loading="lazy" width="302" height="432">' +
+        '<span class="vplay"><svg class="ic" aria-hidden="true"><use href="#i-play-circle"/></svg></span></button>';
+    }).join("");
+  }
+  var texts = R.texts || [];
+  function textImg(t, alt) { return '<img src="' + esc(t[0]) + '" alt="' + alt + '" loading="lazy" width="' + t[1] + '" height="' + t[2] + '">'; }
+  var tCols = document.querySelector('[data-reviews="texts"]');
+  if (tCols) {
+    tCols.innerHTML = texts.map(function (col) {
+      return '<div class="tr-col">' + col.map(function (t) { return textImg(t, "Відгук студентки"); }).join("") + "</div>";
+    }).join("");
+  }
+  var trMore = document.querySelector(".tr-more");
+  if (trMore && tCols) {
+    trMore.addEventListener("click", function () {
+      tCols.classList.add("open"); trMore.setAttribute("aria-expanded", "true"); trMore.hidden = true;
+    });
+  }
+  var tMob = document.querySelector('[data-reviews="texts-mobile"]');
+  if (tMob) {
+    /* На телефоні збираємо скріни в слайди приблизно однакової висоти */
+    var slides = [], cur = [], h = 0, LIMIT = 1.9;
+    [].concat.apply([], texts).forEach(function (t) {
+      var r = t[2] / t[1];
+      if (cur.length && h + r > LIMIT) { slides.push(cur); cur = []; h = 0; }
+      cur.push(t); h += r;
+    });
+    if (cur.length) slides.push(cur);
+    tMob.innerHTML = slides.map(function (sl) {
+      return '<div class="tr-slide">' + sl.map(function (t) { return textImg(t, "Відгук студентки"); }).join("") + "</div>";
+    }).join("");
+  }
+  var cBox = document.querySelector('[data-reviews="cases"]');
+  if (cBox) {
+    cBox.innerHTML = (R.cases || []).map(function (c) {
+      var ig = (c.instagram || "").replace(/^@/, "");
+      var igUrl = /^https?:/i.test(ig) ? ig : "https://www.instagram.com/" + ig + "/";
+      var igName = /^https?:/i.test(ig) ? ig.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "") : ig;
+      return '<article class="case">' +
+        '<div class="case-left">' +
+          '<h4 class="case-name">' + esc(c.name) + '</h4>' +
+          '<div class="case-niche"><span>Ніша</span><p>' + esc(c.niche) + '</p></div>' +
+          '<picture class="case-photo">' + (c.photoMobile ? '<source media="(max-width: 1023px)" srcset="' + esc(c.photoMobile) + '">' : "") +
+            '<img src="' + esc(c.photo) + '" alt="' + esc(c.name) + '" loading="lazy"></picture>' +
+          (ig ? '<a class="case-ig" href="' + esc(igUrl) + '" target="_blank" rel="noopener">@' + esc(igName) + arrowIc + "</a>" : "") +
+        "</div>" +
+        '<div class="case-right">' + (c.blocks || []).map(function (b) {
+          return '<div class="case-block">' + (b.title ? "<h5>" + esc(b.title) + "</h5>" : "") +
+            '<ul class="alist">' + (b.items || []).map(function (it) { return "<li>" + arrowIc + "<span>" + it + "</span></li>"; }).join("") + "</ul></div>";
+        }).join("") + "</div>" +
+      "</article>";
+    }).join("");
+  }
+
   /* Поява блоків під час прокрутки */
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
@@ -138,8 +204,8 @@
   function closeModal() { modal.hidden = true; media.innerHTML = ""; document.body.style.overflow = ""; }
   modal.addEventListener("click", function (e) { if (e.target === modal || e.target.closest(".modal-close")) closeModal(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeModal(); });
-  document.querySelectorAll("[data-video-review]").forEach(function (b) {
-    var url = (C.videoReviews || [])[+b.getAttribute("data-video-review")] || "";
+  document.querySelectorAll("[data-video]").forEach(function (b) {
+    var url = b.getAttribute("data-video") || "";
     if (!url) b.classList.add("no-video");
     b.addEventListener("click", function () {
       var el = embed(url, true);

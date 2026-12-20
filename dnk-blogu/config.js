@@ -18,15 +18,14 @@ window.SITE_CONFIG = {
   // Відео «Звернення до всіх експертів України»: MP4-файл, YouTube або Vimeo
   appealVideo: "",
 
-  // Відеовідгуки (по порядку карток). MP4, YouTube, Vimeo або Instagram
-  videoReviews: ["", "", "", ""],
+  // Відеовідгуки, текстові відгуки й кейси студентів — у файлі reviews.js
 
   // Соцмережі й контакти
-  telegram: "",          // «Telegram» у футері та іконка в шапці
-  telegramAgent: "",     // кнопка «Телеграм — агент Пліткарки»
-  telegramReviews: "",   // «Телеграм-канал з відгуками» і «Дивитись ще»
-  instagram: "",
-  email: "",             // наприклад "hello@example.com"
+  telegram: "https://t.me/katerynaborysenko1",          // «Telegram» у футері та іконка в шапці
+  telegramAgent: "https://t.me/agentplitkarka",     // кнопка «Телеграм — агент Пліткарки»
+  telegramReviews: "https://t.me/+tqjQB4FRrUc2ZjYy",   // банер «Телеграм-канал з відгуками»
+  instagram: "https://www.instagram.com/kateryna_borysenko/",
+  email: "vkurse.marketing@gmail.com",
 
   // Документи у футері
   offer: "",             // Договір оферти
