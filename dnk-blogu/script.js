@@ -51,7 +51,7 @@
     vBox.innerHTML = (R.videos || []).map(function (v, i) {
       return '<button class="vthumb" type="button" data-video="' + esc(videoUrl(v.video)) + '" aria-label="Дивитися відеовідгук ' + (i + 1) + '">' +
         '<img src="' + esc(v.poster) + '" alt="" loading="lazy" width="302" height="432">' +
-        '<span class="vplay"><svg class="ic" aria-hidden="true"><use href="#i-play-circle"/></svg></span></button>';
+        '<span class="vplay" aria-hidden="true"><svg viewBox="0 0 48 56"><path d="M0 0v56l48-28z"/></svg></span></button>';
     }).join("");
   }
   var texts = R.texts || [];

@@ -240,9 +240,9 @@ section { scroll-margin-top: 0; }
 .pr-fur { position: relative; }
 .pr-fur > img:first-child { width: 100%; height: 100%; object-fit: cover; }
 .pr-badge { position: absolute; left: calc(100% - 78px); top: 50px; width: 489px; max-width: none; z-index: 2; }
-.pr-right { display: flex; flex-direction: column; justify-content: flex-end; gap: 24px; padding: 40px 0 40px 24px; }
-.pr-bw { width: 100%; aspect-ratio: 347 / 440; object-fit: cover; }
-.pr-quote { font: 400 28px/36px var(--display); letter-spacing: .02em; color: var(--ink); }
+.pr-right { display: flex; flex-direction: column; justify-content: flex-start; gap: 24px; padding: 102px 0 40px 24px; }
+.pr-bw { width: 347px; max-width: 100%; aspect-ratio: 347 / 454; object-fit: cover; }
+.pr-quote { max-width: 347px; font: 400 28px/36px var(--display); letter-spacing: .02em; color: var(--ink); }
 
 /* Тарифи */
 .tariffs { padding: 60px 0; }
@@ -287,11 +287,12 @@ section { scroll-margin-top: 0; }
 .inst-head .sub-h { margin: 0; }
 .inst-head img { width: 306px; }
 .inst-sub { color: var(--grey); margin-bottom: 8px; }
-.ask { position: relative; display: flex; justify-content: space-between; margin-top: 24px; background: #f2f2f0; overflow: hidden; }
+.ask { position: relative; display: flex; justify-content: space-between; min-height: 324px; margin-top: 24px; background: #f6f6f6; }
 .ask-text { padding: 40px 24px; display: grid; gap: 16px; align-content: start; max-width: 520px; position: relative; z-index: 1; }
 .ask-text .h3 { font-size: 40px; }
 .ask-text .btn { margin-top: 8px; letter-spacing: .08em; white-space: nowrap; }
-.ask-img { width: 800px; height: 324px; object-fit: cover; object-position: left center; align-self: flex-end; }
+/* фото виходить за межі плашки зверху (голова) і знизу (рукав), як у макеті */
+.ask-img { position: absolute; right: 0; bottom: -24px; width: 800px; height: auto; pointer-events: none; }
 
 /* Відгуки */
 .reviews { padding: 60px 0; }
@@ -309,6 +310,10 @@ section { scroll-margin-top: 0; }
 .vthumb { position: relative; width: calc((100% - 72px) / 4); aspect-ratio: 302 / 432; overflow: hidden; }
 .vthumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
 .vthumb:hover img { transform: scale(1.04); }
+.vplay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .38); transition: background-color .3s; }
+.vplay svg { width: 56px; height: 64px; fill: #fff; margin-left: 8px; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .25)); transition: transform .3s; }
+.vthumb:hover .vplay { background: rgba(0, 0, 0, .22); }
+.vthumb:hover .vplay svg { transform: scale(1.08); }
 .vplay { position: absolute; inset: 0; display: grid; place-items: center; }
 .vplay .ic { width: 96px; height: 96px; fill: #fff; opacity: 0; }
 .slider-nav { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 24px; }
@@ -417,6 +422,7 @@ section { scroll-margin-top: 0; }
   .fb-track.track { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }
   .pr-grid { grid-template-columns: 1.2fr .8fr 1fr; }
   .pr-badge { width: 400px; left: calc(100% - 60px); }
+  .pr-right { padding-top: 90px; }
   .result .split { grid-template-columns: 1fr 1.4fr; }
   .blogu { width: 340px; left: 250px; top: 70px; }
   .dnk { font-size: 116px; }
@@ -585,12 +591,12 @@ section { scroll-margin-top: 0; }
   .install { grid-template-columns: 1fr; }
   .inst-box { padding: 24px 16px; font-size: 16px; }
   .inst-head img { width: 100%; max-width: 300px; }
-  .ask { flex-direction: column; background: #f2f2f0; }
+  .ask { flex-direction: column; min-height: 0; overflow: hidden; }
   .ask-text { padding: 40px 16px 0; max-width: none; }
   .ask-text .h3 { font-size: 30px; }
   .ask-text p:not(.semi) { font-size: 20px; line-height: 28px; }
   .ask-text .btn { font-size: 13px; letter-spacing: .08em; padding: 12px; }
-  .ask-img { width: 100%; height: auto; aspect-ratio: 350 / 330; object-position: 62% bottom; margin-top: 24px; }
+  .ask-img { position: static; width: 100%; height: auto; aspect-ratio: 350 / 330; object-fit: cover; object-position: 40% bottom; margin-top: 24px; }
 
   .reviews { padding: 24px 0 48px; }
   .reviews > .wrap > .h2 { max-width: 300px; margin: 0 auto; }
