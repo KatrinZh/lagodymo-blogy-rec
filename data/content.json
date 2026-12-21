@@ -28,7 +28,7 @@
       "title": "День 1. Блог,\nу якому залипають",
       "video": "",
       "poster": "assets/video-thumb.webp",
-      "slides": "",
+      "slides": "https://drive.google.com/file/d/1s_7EBB9kvj3ZYonY6xlm1dm2V4L2kZed/view?usp=drive_link",
       "slidesLabel": "Презентація · День 1"
     },
     {
@@ -47,8 +47,8 @@
   },
   "practice": {
     "visible": true,
-    "video": "",
-    "poster": "",
+    "video": "assets/practice.mp4",
+    "poster": "assets/practice-poster.webp",
     "unlockSeconds": 60,
     "pdf": "https://drive.google.com/file/d/1w5_zVyRkseVf9yoJovDvJNp4Tvl1yUiZ/view?usp=drive_link",
     "prompts": {
@@ -56,6 +56,7 @@
       "p2": "",
       "money1": "",
       "money2": ""
-    }
+    },
+    "ratio": "9 / 16"
   }
 }

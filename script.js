@@ -82,6 +82,7 @@
     }
 
     frame.classList.add("player__frame--video");
+    if (opts.ratio) frame.style.aspectRatio = opts.ratio;
     var video = document.createElement("video");
     video.preload = "metadata";
     video.playsInline = true;
@@ -185,7 +186,11 @@
       seek.style.setProperty("--p", (seek.value / 10) + "%");
       cur.textContent = fmtTime(video.currentTime);
     }
-    video.addEventListener("loadedmetadata", function () { dur.textContent = fmtTime(video.duration); paintSeek(); });
+    video.addEventListener("loadedmetadata", function () {
+      dur.textContent = fmtTime(video.duration);
+      paintSeek();
+      if (opts.ratio && video.videoWidth && video.videoHeight) frame.style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
+    });
     video.addEventListener("timeupdate", paintSeek);
     seek.addEventListener("input", function () {
       seeking = true;
@@ -399,7 +404,7 @@
 
     var need = Math.max(0, parseInt(p.unlockSeconds, 10));
     if (isNaN(need)) need = 60;
-    var player = buildPlayer($(".p-video .player"), { video: p.video, poster: p.poster, label: "Як пройти практику", dark: true });
+    var player = buildPlayer($(".p-video .player"), { video: p.video, poster: p.poster, label: "Як пройти практику", dark: true, ratio: p.ratio || "" });
     var lock = $(".p-lock"), lockText = $(".p-lock__text"), fill = $(".p-lock__fill");
     var hasVideo = !!(player.video || player.iframe);
     var unlocked = false;
@@ -441,7 +446,7 @@
         var t = v.currentTime;
         if (last !== null && !v.paused && !v.seeking) {
           var d = t - last;
-          if (d > 0 && d < 1.5) addWatched(d);
+          if (d > 0 && d < 1.5 * Math.max(1, v.playbackRate || 1)) addWatched(d);
         }
         last = t;
       });
