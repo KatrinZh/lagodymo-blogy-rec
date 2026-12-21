@@ -23,8 +23,13 @@
 
   function isFile(url) { return /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(url); }
 
+  function youtubeId(url) {
+    var m = url.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/i);
+    return m ? m[1] : "";
+  }
+
   function embedUrl(url) {
-    var m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
+    var m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/i);
     if (m) return "https://www.youtube-nocookie.com/embed/" + m[1] + "?rel=0";
     m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
     if (m) return "https://player.vimeo.com/video/" + m[1];
@@ -49,6 +54,228 @@
   }
   function speedLabel(s) { return String(s).replace(".", ",") + "×"; }
 
+  // ---------- Повноекранний режим (з запасним варіантом для iPhone) ----------
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  function toggleFullscreen(frame) {
+    if (frame.classList.contains("is-pseudo-fs")) { setPseudoFs(frame, false); return; }
+    if (fsElement() === frame) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if (frame.requestFullscreen) frame.requestFullscreen().catch(function () { setPseudoFs(frame, true); });
+    else if (frame.webkitRequestFullscreen) frame.webkitRequestFullscreen();
+    else setPseudoFs(frame, true);
+  }
+  function setPseudoFs(frame, on) {
+    frame.classList.toggle("is-pseudo-fs", on);
+    frame.classList.toggle("is-fullscreen", on);
+    document.documentElement.classList.toggle("has-pseudo-fs", on);
+    frame.dispatchEvent(new CustomEvent("fschange"));
+  }
+  function isFullscreen(frame) { return fsElement() === frame || frame.classList.contains("is-pseudo-fs"); }
+
+  // ---------- YouTube без перемотування ----------
+  var ytApi = null;
+  function loadYouTubeApi() {
+    if (ytApi) return ytApi;
+    ytApi = new Promise(function (resolve) {
+      if (window.YT && window.YT.Player) { resolve(window.YT); return; }
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () { if (prev) prev(); resolve(window.YT); };
+      var tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    });
+    return ytApi;
+  }
+
+  function buildYouTube(frame, id, poster, label) {
+    frame.classList.add("player__frame--video", "player__frame--yt");
+    var host = document.createElement("div");
+    host.className = "yt-host";
+    var mount = document.createElement("div");
+    host.appendChild(mount);
+    frame.appendChild(host);
+
+    // Прозорий шар поверх відео: кліки не доходять до YouTube (немає перемотування)
+    var shield = document.createElement("div");
+    shield.className = "yt-shield";
+    frame.appendChild(shield);
+
+    var cover = document.createElement("button");
+    cover.type = "button";
+    cover.className = "player__cover";
+    cover.setAttribute("aria-label", "Відтворити: " + label);
+    cover.innerHTML = '<span class="video__play" aria-hidden="true"></span>';
+    if (poster) cover.style.backgroundImage = "url(\"" + poster.replace(/"/g, "%22") + "\")";
+    frame.appendChild(cover);
+
+    var bar = document.createElement("div");
+    bar.className = "pc";
+    bar.innerHTML =
+      '<div class="pc__progress"><span class="pc__track"><span class="pc__fill"></span></span></div>' +
+      '<div class="pc__row">' +
+        '<button type="button" class="pc__btn pc__play" aria-label="Відтворити">' + ICONS.play + '</button>' +
+        '<button type="button" class="pc__btn pc__mute" aria-label="Вимкнути звук">' + ICONS.vol + '</button>' +
+        '<span class="pc__time"><span class="pc__cur">0:00</span> / <span class="pc__dur">0:00</span></span>' +
+        '<span class="pc__spacer"></span>' +
+        '<div class="pc__speed">' +
+          '<button type="button" class="pc__btn pc__speed-btn" aria-haspopup="true" aria-expanded="false" aria-label="Швидкість відтворення">1×</button>' +
+          '<div class="pc__menu" role="menu" hidden></div>' +
+        '</div>' +
+        '<button type="button" class="pc__btn pc__fs" aria-label="На весь екран">' + ICONS.fs + '</button>' +
+      '</div>';
+    frame.appendChild(bar);
+
+    var playBtn = $(".pc__play", bar), muteBtn = $(".pc__mute", bar), fsBtn = $(".pc__fs", bar);
+    var cur = $(".pc__cur", bar), dur = $(".pc__dur", bar), fill = $(".pc__fill", bar);
+    var speedBtn = $(".pc__speed-btn", bar), menu = $(".pc__menu", bar);
+    var player = null, ready = false, playing = false, wantPlay = false, poll = null, rate = 1;
+
+    function closeMenu() { menu.hidden = true; speedBtn.setAttribute("aria-expanded", "false"); }
+    function paintRate() {
+      speedBtn.textContent = speedLabel(rate);
+      $all(".pc__menu-item", menu).forEach(function (x, i) {
+        var on = SPEEDS[i] === rate;
+        x.classList.toggle("is-active", on);
+        x.setAttribute("aria-checked", on ? "true" : "false");
+      });
+    }
+    SPEEDS.forEach(function (sp) {
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "pc__menu-item" + (sp === 1 ? " is-active" : "");
+      item.setAttribute("role", "menuitemradio");
+      item.setAttribute("aria-checked", sp === 1 ? "true" : "false");
+      item.textContent = speedLabel(sp);
+      item.addEventListener("click", function (e) {
+        e.stopPropagation();
+        rate = sp;
+        if (player && ready) player.setPlaybackRate(sp);
+        paintRate();
+        closeMenu();
+      });
+      menu.appendChild(item);
+    });
+    speedBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menu.hidden = !menu.hidden;
+      speedBtn.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+      showControls();
+    });
+    document.addEventListener("click", function (e) { if (!bar.contains(e.target)) closeMenu(); });
+
+    function paintTime() {
+      if (!player || !ready) return;
+      var t = player.getCurrentTime() || 0, d = player.getDuration() || 0;
+      cur.textContent = fmtTime(t);
+      if (d) dur.textContent = fmtTime(d);
+      fill.style.width = d ? Math.min(100, t / d * 100) + "%" : "0%";
+    }
+
+    function create() {
+      if (player) return;
+      loadYouTubeApi().then(function (YT) {
+        player = new YT.Player(mount, {
+          videoId: id,
+          host: "https://www.youtube-nocookie.com",
+          playerVars: { controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0 },
+          events: {
+            onReady: function () {
+              ready = true;
+              var ifr = player.getIframe();
+              ifr.setAttribute("title", label);
+              ifr.setAttribute("tabindex", "-1");
+              paintTime();
+              if (wantPlay) player.playVideo();
+            },
+            onStateChange: function (e) {
+              playing = e.data === YT.PlayerState.PLAYING;
+              if (playing) {
+                frame.classList.add("is-started");
+                frame.classList.remove("needs-tap");
+                cover.hidden = true;
+                if (player.getPlaybackRate() !== rate) player.setPlaybackRate(rate);
+                $all("video").forEach(function (v) { v.pause(); });
+                document.dispatchEvent(new CustomEvent("player:play", { detail: frame }));
+                clearInterval(poll);
+                poll = setInterval(paintTime, 500);
+                scheduleHide();
+              } else {
+                clearInterval(poll);
+                paintTime();
+                showControls();
+              }
+              playBtn.innerHTML = playing ? ICONS.pause : ICONS.play;
+              playBtn.setAttribute("aria-label", playing ? "Пауза" : "Відтворити");
+            },
+            onPlaybackRateChange: function () { rate = player.getPlaybackRate(); paintRate(); }
+          }
+        });
+      });
+    }
+    // Плеєр готуємо одразу, щоб перший дотик запускав відео без затримки
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) { create(); io.disconnect(); }
+      }, { rootMargin: "600px 0px" });
+      io.observe(frame);
+    } else create();
+
+    function play() {
+      wantPlay = true;
+      create();
+      if (player && ready) player.playVideo();
+      // Якщо браузер не дав запустити (буває на iPhone) — показуємо кнопку YouTube для першого дотику
+      setTimeout(function () {
+        if (!playing && wantPlay) { cover.hidden = true; frame.classList.add("needs-tap"); }
+      }, 1800);
+    }
+    function toggle() {
+      if (!player || !ready) { play(); return; }
+      if (playing) { wantPlay = false; player.pauseVideo(); } else play();
+    }
+    cover.addEventListener("click", play);
+    playBtn.addEventListener("click", toggle);
+    shield.addEventListener("click", function () { if (!menu.hidden) closeMenu(); else toggle(); });
+    document.addEventListener("player:play", function (e) { if (e.detail !== frame && player && ready && playing) player.pauseVideo(); });
+    document.addEventListener("play", function (e) { if (e.target.tagName === "VIDEO" && player && ready && playing) player.pauseVideo(); }, true);
+
+    var muted = false;
+    muteBtn.addEventListener("click", function () {
+      if (!player || !ready) return;
+      muted = !muted;
+      if (muted) player.mute(); else player.unMute();
+      muteBtn.innerHTML = muted ? ICONS.mute : ICONS.vol;
+      muteBtn.setAttribute("aria-label", muted ? "Увімкнути звук" : "Вимкнути звук");
+    });
+
+    fsBtn.addEventListener("click", function () { toggleFullscreen(frame); });
+    function onFs() {
+      var on = isFullscreen(frame);
+      frame.classList.toggle("is-fullscreen", on);
+      fsBtn.innerHTML = on ? ICONS.fsExit : ICONS.fs;
+      fsBtn.setAttribute("aria-label", on ? "Вийти з повноекранного режиму" : "На весь екран");
+    }
+    document.addEventListener("fullscreenchange", onFs);
+    document.addEventListener("webkitfullscreenchange", onFs);
+    frame.addEventListener("fschange", onFs);
+
+    var hideId;
+    function showControls() { frame.classList.remove("is-idle"); scheduleHide(); }
+    function scheduleHide() {
+      clearTimeout(hideId);
+      hideId = setTimeout(function () { if (playing && menu.hidden) frame.classList.add("is-idle"); }, 2600);
+    }
+    ["mousemove", "touchstart", "focusin"].forEach(function (ev) {
+      frame.addEventListener(ev, showControls, { passive: true });
+    });
+    frame.tabIndex = -1;
+    frame.addEventListener("keydown", function (e) {
+      if (e.key === " " || e.key === "k") { e.preventDefault(); toggle(); }
+      else if (e.key === "f") { toggleFullscreen(frame); }
+      else if (e.key === "Escape") { closeMenu(); if (frame.classList.contains("is-pseudo-fs")) setPseudoFs(frame, false); }
+    });
+    return { youtube: true };
+  }
+
   // opts: { video, poster, label, dark }. Повертає { video } або { iframe }, або {} без відео.
   function buildPlayer(root, opts) {
     var frame = $(".player__frame", root);
@@ -57,6 +284,9 @@
     var label = opts.label || "Відео";
     var playCls = opts.dark ? "video__play video__play--line" : "video__play";
 
+    if (url && !isFile(url) && youtubeId(url)) {
+      return buildYouTube(frame, youtubeId(url), poster, label);
+    }
     if (url && !isFile(url) && embedUrl(url)) {
       var iframe = document.createElement("iframe");
       iframe.src = embedUrl(url);
@@ -99,7 +329,7 @@
     cover.type = "button";
     cover.className = "player__cover";
     cover.setAttribute("aria-label", "Відтворити: " + label);
-    cover.innerHTML = '<span class="' + playCls + '" aria-hidden="true"></span><span class="video__label">' + label + "</span>";
+    cover.innerHTML = '<span class="' + playCls + '" aria-hidden="true"></span>';
     if (poster) cover.style.backgroundImage = "linear-gradient(rgba(38,38,36,.05), rgba(38,38,36,.55)), url(\"" + poster.replace(/"/g, "%22") + "\")";
     frame.appendChild(cover);
 
@@ -107,7 +337,9 @@
     var bar = document.createElement("div");
     bar.className = "pc";
     bar.innerHTML =
-      '<div class="pc__progress"><input type="range" class="pc__seek" min="0" max="1000" step="1" value="0" aria-label="Перемотування"></div>' +
+      (opts.noSeek
+        ? '<div class="pc__progress"><span class="pc__track"><span class="pc__fill"></span></span></div>'
+        : '<div class="pc__progress"><input type="range" class="pc__seek" min="0" max="1000" step="1" value="0" aria-label="Перемотування"></div>') +
       '<div class="pc__row">' +
         '<button type="button" class="pc__btn pc__play" aria-label="Відтворити">' + ICONS.play + '</button>' +
         '<button type="button" class="pc__btn pc__mute" aria-label="Вимкнути звук">' + ICONS.vol + '</button>' +
@@ -179,11 +411,15 @@
       muteBtn.setAttribute("aria-label", video.muted ? "Увімкнути звук" : "Вимкнути звук");
     });
 
-    var seeking = false;
+    var seeking = false, fill = $(".pc__fill", bar), lastT = 0;
     function paintSeek() {
       var p = video.duration ? video.currentTime / video.duration : 0;
-      if (!seeking) seek.value = Math.round(p * 1000);
-      seek.style.setProperty("--p", (seek.value / 10) + "%");
+      if (seek) {
+        if (!seeking) seek.value = Math.round(p * 1000);
+        seek.style.setProperty("--p", (seek.value / 10) + "%");
+      } else if (fill) {
+        fill.style.width = (p * 100) + "%";
+      }
       cur.textContent = fmtTime(video.currentTime);
     }
     video.addEventListener("loadedmetadata", function () {
@@ -192,36 +428,40 @@
       if (opts.ratio && video.videoWidth && video.videoHeight) frame.style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
     });
     video.addEventListener("timeupdate", paintSeek);
-    seek.addEventListener("input", function () {
-      seeking = true;
-      if (video.duration) video.currentTime = seek.value / 1000 * video.duration;
-      seek.style.setProperty("--p", (seek.value / 10) + "%");
-      cur.textContent = fmtTime(seek.value / 1000 * (video.duration || 0));
-    });
-    seek.addEventListener("change", function () { seeking = false; });
+    if (seek) {
+      seek.addEventListener("input", function () {
+        seeking = true;
+        if (video.duration) video.currentTime = seek.value / 1000 * video.duration;
+        seek.style.setProperty("--p", (seek.value / 10) + "%");
+        cur.textContent = fmtTime(seek.value / 1000 * (video.duration || 0));
+      });
+      seek.addEventListener("change", function () { seeking = false; });
+    } else {
+      // Без перемотування: будь-який стрибок повертаємо назад
+      video.addEventListener("timeupdate", function () { if (!video.seeking) lastT = video.currentTime; });
+      video.addEventListener("seeking", function () {
+        if (Math.abs(video.currentTime - lastT) > 1.5) video.currentTime = lastT;
+      });
+    }
 
     // На весь екран: уся рамка з панеллю (швидкість лишається доступною)
-    function isFs() { return (document.fullscreenElement || document.webkitFullscreenElement) === frame; }
     fsBtn.addEventListener("click", function () {
-      if (isFs()) {
-        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      } else if (frame.requestFullscreen) {
-        frame.requestFullscreen();
-      } else if (frame.webkitRequestFullscreen) {
-        frame.webkitRequestFullscreen();
-      } else if (video.webkitEnterFullscreen) {
+      if (!opts.noSeek && !frame.requestFullscreen && !frame.webkitRequestFullscreen && video.webkitEnterFullscreen && !isFullscreen(frame)) {
         // iPhone: системний плеєр, у ньому теж є вибір швидкості
         video.webkitEnterFullscreen();
+      } else {
+        toggleFullscreen(frame);
       }
     });
     function onFs() {
-      var on = isFs();
+      var on = isFullscreen(frame);
       frame.classList.toggle("is-fullscreen", on);
       fsBtn.innerHTML = on ? ICONS.fsExit : ICONS.fs;
       fsBtn.setAttribute("aria-label", on ? "Вийти з повноекранного режиму" : "На весь екран");
     }
     document.addEventListener("fullscreenchange", onFs);
     document.addEventListener("webkitfullscreenchange", onFs);
+    frame.addEventListener("fschange", onFs);
 
     // Панель ховається під час перегляду, з'являється від руху чи дотику
     var hideId;
@@ -244,10 +484,10 @@
     frame.addEventListener("keydown", function (e) {
       if (e.target.tagName === "INPUT") return;
       if (e.key === " " || e.key === "k") { e.preventDefault(); toggle(); }
-      else if (e.key === "ArrowRight") { video.currentTime = Math.min(video.duration || 0, video.currentTime + 10); }
-      else if (e.key === "ArrowLeft") { video.currentTime = Math.max(0, video.currentTime - 10); }
+      else if (e.key === "ArrowRight" && !opts.noSeek) { video.currentTime = Math.min(video.duration || 0, video.currentTime + 10); }
+      else if (e.key === "ArrowLeft" && !opts.noSeek) { video.currentTime = Math.max(0, video.currentTime - 10); }
       else if (e.key === "f") { fsBtn.click(); }
-      else if (e.key === "Escape") { closeMenu(); }
+      else if (e.key === "Escape") { closeMenu(); if (frame.classList.contains("is-pseudo-fs")) setPseudoFs(frame, false); }
     });
     return { video: video };
   }
@@ -295,7 +535,7 @@
         if (j) t.appendChild(document.createElement("br"));
         t.appendChild(document.createTextNode(line));
       });
-      buildPlayer($(".player", node), { video: day.video, poster: day.poster, label: "День " + (i + 1) + " · запис" });
+      buildPlayer($(".player", node), { video: day.video, poster: day.poster, label: "День " + (i + 1) + " · запис", noSeek: day.noSeek !== false });
       var link = $(".pill-link", node);
       if (day.slides || day.slidesLabel) {
         $(".pill-link__label", link).textContent = day.slidesLabel || "Презентація";

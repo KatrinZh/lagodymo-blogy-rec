@@ -26,8 +26,8 @@
       "visible": true,
       "button": "ДЕНЬ 1",
       "title": "День 1. Блог,\nу якому залипають",
-      "video": "",
-      "poster": "assets/video-thumb.webp",
+      "video": "https://youtube.com/live/L9Mv9q6QW68",
+      "poster": "assets/day1-cover.webp",
       "slides": "https://drive.google.com/file/d/1s_7EBB9kvj3ZYonY6xlm1dm2V4L2kZed/view?usp=drive_link",
       "slidesLabel": "Презентація · День 1"
     },
