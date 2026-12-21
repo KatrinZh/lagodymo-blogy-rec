@@ -3,6 +3,11 @@
 
   var SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 
+  // Заборона перемотування відео днів (YouTube і файли).
+  // Зараз вимкнено. Щоб увімкнути для всіх днів — постав true,
+  // або для одного дня додай у data/content.json до дня "noSeek": true.
+  var NO_SEEK = false;
+
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
@@ -86,7 +91,7 @@
     return ytApi;
   }
 
-  function buildYouTube(frame, id, poster, label) {
+  function buildYouTube(frame, id, poster, label, noSeek) {
     frame.classList.add("player__frame--video", "player__frame--yt");
     var host = document.createElement("div");
     host.className = "yt-host";
@@ -110,7 +115,9 @@
     var bar = document.createElement("div");
     bar.className = "pc";
     bar.innerHTML =
-      '<div class="pc__progress"><span class="pc__track"><span class="pc__fill"></span></span></div>' +
+      (noSeek
+        ? '<div class="pc__progress"><span class="pc__track"><span class="pc__fill"></span></span></div>'
+        : '<div class="pc__progress"><input type="range" class="pc__seek" min="0" max="1000" step="1" value="0" aria-label="Перемотування"></div>') +
       '<div class="pc__row">' +
         '<button type="button" class="pc__btn pc__play" aria-label="Відтворити">' + ICONS.play + '</button>' +
         '<button type="button" class="pc__btn pc__mute" aria-label="Вимкнути звук">' + ICONS.vol + '</button>' +
@@ -125,7 +132,8 @@
     frame.appendChild(bar);
 
     var playBtn = $(".pc__play", bar), muteBtn = $(".pc__mute", bar), fsBtn = $(".pc__fs", bar);
-    var cur = $(".pc__cur", bar), dur = $(".pc__dur", bar), fill = $(".pc__fill", bar);
+    var cur = $(".pc__cur", bar), dur = $(".pc__dur", bar), fill = $(".pc__fill", bar), seek = $(".pc__seek", bar);
+    var seekingYt = false;
     var speedBtn = $(".pc__speed-btn", bar), menu = $(".pc__menu", bar);
     var player = null, ready = false, playing = false, wantPlay = false, poll = null, rate = 1;
 
@@ -165,9 +173,32 @@
     function paintTime() {
       if (!player || !ready) return;
       var t = player.getCurrentTime() || 0, d = player.getDuration() || 0;
+      if (seekingYt) return;
       cur.textContent = fmtTime(t);
       if (d) dur.textContent = fmtTime(d);
-      fill.style.width = d ? Math.min(100, t / d * 100) + "%" : "0%";
+      var p = d ? Math.min(1, t / d) : 0;
+      if (fill) fill.style.width = p * 100 + "%";
+      if (seek) { seek.value = Math.round(p * 1000); seek.style.setProperty("--p", p * 100 + "%"); }
+    }
+    function seekBy(sec) {
+      if (noSeek || !player || !ready) return;
+      var d = player.getDuration() || 0;
+      player.seekTo(Math.max(0, Math.min(d || Infinity, (player.getCurrentTime() || 0) + sec)), true);
+      setTimeout(paintTime, 200);
+    }
+    if (seek) {
+      seek.addEventListener("input", function () {
+        seekingYt = true;
+        var d = player && ready ? player.getDuration() || 0 : 0;
+        seek.style.setProperty("--p", (seek.value / 10) + "%");
+        cur.textContent = fmtTime(seek.value / 1000 * d);
+      });
+      seek.addEventListener("change", function () {
+        var d = player && ready ? player.getDuration() || 0 : 0;
+        if (d) player.seekTo(seek.value / 1000 * d, true);
+        seekingYt = false;
+        setTimeout(paintTime, 200);
+      });
     }
 
     function create() {
@@ -269,7 +300,10 @@
     });
     frame.tabIndex = -1;
     frame.addEventListener("keydown", function (e) {
+      if (e.target.tagName === "INPUT") return;
       if (e.key === " " || e.key === "k") { e.preventDefault(); toggle(); }
+      else if (e.key === "ArrowRight") { seekBy(10); }
+      else if (e.key === "ArrowLeft") { seekBy(-10); }
       else if (e.key === "f") { toggleFullscreen(frame); }
       else if (e.key === "Escape") { closeMenu(); if (frame.classList.contains("is-pseudo-fs")) setPseudoFs(frame, false); }
     });
@@ -285,7 +319,7 @@
     var playCls = opts.dark ? "video__play video__play--line" : "video__play";
 
     if (url && !isFile(url) && youtubeId(url)) {
-      return buildYouTube(frame, youtubeId(url), poster, label);
+      return buildYouTube(frame, youtubeId(url), poster, label, !!opts.noSeek);
     }
     if (url && !isFile(url) && embedUrl(url)) {
       var iframe = document.createElement("iframe");
@@ -535,7 +569,7 @@
         if (j) t.appendChild(document.createElement("br"));
         t.appendChild(document.createTextNode(line));
       });
-      buildPlayer($(".player", node), { video: day.video, poster: day.poster, label: "День " + (i + 1) + " · запис", noSeek: day.noSeek !== false });
+      buildPlayer($(".player", node), { video: day.video, poster: day.poster, label: "День " + (i + 1) + " · запис", noSeek: typeof day.noSeek === "boolean" ? day.noSeek : NO_SEEK });
       var link = $(".pill-link", node);
       if (day.slides || day.slidesLabel) {
         $(".pill-link__label", link).textContent = day.slidesLabel || "Презентація";
