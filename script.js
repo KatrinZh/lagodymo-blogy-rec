@@ -394,7 +394,7 @@
     if (p.visible === false) { section.hidden = true; return; }
 
     var pdf = $('[data-practice="pdf"]');
-    if (pdf) setLink(pdf, (p.pdf || "").trim());
+    if (pdf) setLink(pdf, (p.pdf || "").trim() || pdf.getAttribute("data-default") || "");
     setupPrompts(p.prompts || {});
 
     var need = Math.max(0, parseInt(p.unlockSeconds, 10));
