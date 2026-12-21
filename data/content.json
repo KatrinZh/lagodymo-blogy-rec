@@ -4,7 +4,7 @@
   "timerEndedText": "Доступ до запису завершено",
   "onTimerEnd": "nothing",
   "redirectUrl": "",
-  "badge": "ЗАПИС ІНТЕНСИВУ  ·  21–22 ГРУДНЯ  ·  2 ДНІ",
+  "badge": "ЗАПИС ІНТЕНСИВУ  ·  14 ДНІВ",
   "blocks": {
     "badge": true,
     "photo": true,
