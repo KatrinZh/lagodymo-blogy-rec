@@ -180,7 +180,7 @@ if ($authed && $action === 'save') {
         }
 
         // Блоки
-        $blocks = ['badge', 'photo', 'stats', 'intro', 'timer', 'dayButtons', 'days', 'bonuses', 'footer'];
+        $blocks = ['badge', 'photo', 'stats', 'intro', 'timer', 'dayButtons', 'days', 'practice', 'footer'];
         foreach ($blocks as $b) $c['blocks'][$b] = !empty($_POST['blocks'][$b]);
 
         // Соцмережі та футер
@@ -197,27 +197,29 @@ if ($authed && $action === 'save') {
                 'button'      => clean_text((string)($d['button'] ?? ''), 40),
                 'title'       => clean_text((string)($d['title'] ?? ''), 200),
                 'video'       => handle_upload("up_days_{$i}_video", $errors) ?? clean_url((string)($d['video'] ?? '')),
-                'poster'      => handle_upload("up_days_{$i}_poster", $errors) ?? (clean_url((string)($d['poster'] ?? '')) ?: 'assets/video-thumb.jpg'),
+                'poster'      => handle_upload("up_days_{$i}_poster", $errors) ?? (clean_url((string)($d['poster'] ?? '')) ?: 'assets/video-thumb.webp'),
                 'slides'      => handle_upload("up_days_{$i}_slides", $errors) ?? clean_url((string)($d['slides'] ?? '')),
                 'slidesLabel' => clean_text((string)($d['slidesLabel'] ?? ''), 80),
             ];
         }
         $c['days'] = $days;
 
-        // Бонуси
-        $bonuses = [];
-        $raw = (array)($_POST['bonuses'] ?? []);
-        ksort($raw, SORT_NUMERIC);
-        foreach ($raw as $key => $b) {
-            $key = (int)$key;
-            $item = [
-                'visible' => !empty($b['visible']),
-                'title'   => clean_text((string)($b['title'] ?? ''), 200),
-                'url'     => handle_upload("up_bonuses_{$key}_url", $errors) ?? clean_url((string)($b['url'] ?? '')),
-            ];
-            if ($item['title'] !== '' || $item['url'] !== '') $bonuses[] = $item;
+        // Бонус-практика
+        $pp = (array)($_POST['practice'] ?? []);
+        $old = (array)($c['practice'] ?? []);
+        $sec = trim((string)($pp['unlockSeconds'] ?? '60'));
+        $prompts = [];
+        foreach (['p1', 'p2', 'money1', 'money2'] as $k) {
+            $prompts[$k] = clean_text((string)($pp['prompts'][$k] ?? ''), 8000);
         }
-        $c['bonuses'] = $bonuses;
+        $c['practice'] = [
+            'visible'       => !empty($c['blocks']['practice']),
+            'video'         => handle_upload('up_practice_video', $errors) ?? clean_url((string)($pp['video'] ?? '')),
+            'poster'        => handle_upload('up_practice_poster', $errors) ?? clean_url((string)($pp['poster'] ?? '')),
+            'unlockSeconds' => $sec === '' ? 60 : max(0, min(3600, (int)$sec)),
+            'pdf'           => handle_upload('up_practice_pdf', $errors) ?? clean_url((string)($pp['pdf'] ?? '')),
+            'prompts'       => $prompts,
+        ] + $old;
 
         $json = json_encode($c, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         if (!write_atomic(CONTENT_FILE, $json . "\n")) {
@@ -248,7 +250,7 @@ $blockNames = [
     'timer'      => 'Таймер',
     'dayButtons' => 'Кнопки «День 1 / День 2»',
     'days'       => 'Записи (відео й презентації)',
-    'bonuses'    => 'Бонуси',
+    'practice'   => 'Бонус-практика',
     'footer'     => 'Футер',
 ];
 
@@ -403,29 +405,20 @@ function file_field(string $label, string $name, string $value, string $upload, 
       <?php endforeach; ?>
     </div>
 
+    <?php $pr = (array)($c['practice'] ?? []); $pm = (array)($pr['prompts'] ?? []); ?>
     <div class="card">
-      <h2>Бонуси</h2>
-      <div id="bonuses">
-        <?php $bs = $c['bonuses'] ?? []; if (!$bs) $bs = [['visible' => true, 'title' => '', 'url' => '']]; ?>
-        <?php foreach ($bs as $i => $b): ?>
-          <div class="item bonus-item">
-            <div class="item-head"><strong class="bonus-num">Бонус <?= $i + 1 ?></strong>
-              <div class="actions">
-                <label class="toggle" style="border:0;padding:0 6px 0 0"><input type="checkbox" data-name="visible" name="bonuses[<?= $i ?>][visible]" value="1" <?= !empty($b['visible']) ? 'checked' : '' ?>> показувати</label>
-                <button type="button" data-act="up" title="Вище">↑</button>
-                <button type="button" data-act="down" title="Нижче">↓</button>
-                <button type="button" data-act="dup">Дублювати</button>
-                <button type="button" data-act="del" class="danger">Видалити</button>
-              </div>
-            </div>
-            <label class="field"><span>Назва</span><input type="text" data-name="title" name="bonuses[<?= $i ?>][title]" value="<?= h($b['title'] ?? '') ?>"></label>
-            <label class="field"><span>Файл або посилання<?php if (!empty($b['url'])): ?> <a class="open" href="<?= h(public_href($b['url'])) ?>" target="_blank" rel="noopener">відкрити ↗</a><?php endif; ?></span>
-              <input type="text" data-name="url" name="bonuses[<?= $i ?>][url]" value="<?= h($b['url'] ?? '') ?>" placeholder="https://… або uploads/файл">
-              <span class="upload">або завантажте файл: <input type="file" data-upload-bonus name="up_bonuses_<?= $i ?>_url"></span></label>
-          </div>
-        <?php endforeach; ?>
-      </div>
-      <button type="button" id="addBonus">+ Додати бонус</button>
+      <h2>Бонус-практика</h2>
+      <?= file_field('Відеоінструкція', 'practice[video]', (string)($pr['video'] ?? ''), 'up_practice_video', 'MP4, YouTube або Vimeo. Поки відео немає, усі кроки практики видно одразу.', 'video/*') ?>
+      <?= file_field('Обкладинка відео (необовʼязково)', 'practice[poster]', (string)($pr['poster'] ?? ''), 'up_practice_poster', 'Без обкладинки буде темний екран із кнопкою, як у макеті.', 'image/*') ?>
+      <label class="field"><span>Через скільки секунд перегляду відкривати кроки</span>
+        <input type="text" inputmode="numeric" name="practice[unlockSeconds]" value="<?= h((string)($pr['unlockSeconds'] ?? 60)) ?>">
+        <small>60 — через хвилину перегляду. 0 — усе відкрито одразу. Хто вже відкрив, у того лишається відкритим.</small></label>
+      <?= file_field('Файл практики (PDF)', 'practice[pdf]', (string)($pr['pdf'] ?? ''), 'up_practice_pdf', 'Кнопка «Завантажити файл (PDF)» у кроці 2.', '.pdf') ?>
+      <small style="margin:4px 0 12px">Тексти промптів: порожнє поле — лишається текст із макета (для промптів про гроші — напис «скоро зʼявиться»).</small>
+      <label class="field"><span>Крок 3 · Промпт 1 (одразу з ШІ)</span><textarea name="practice[prompts][p1]" rows="5"><?= h((string)($pm['p1'] ?? '')) ?></textarea></label>
+      <label class="field"><span>Крок 3 · Промпт 2 (сама + ШІ)</span><textarea name="practice[prompts][p2]" rows="5"><?= h((string)($pm['p2'] ?? '')) ?></textarea></label>
+      <label class="field"><span>Крок 4 · Промпт 1 (комерційна суперсила)</span><textarea name="practice[prompts][money1]" rows="5"><?= h((string)($pm['money1'] ?? '')) ?></textarea></label>
+      <label class="field"><span>Крок 4 · Промпт 2 (контент і продажі)</span><textarea name="practice[prompts][money2]" rows="5"><?= h((string)($pm['money2'] ?? '')) ?></textarea></label>
     </div>
 
     <div class="card">
@@ -437,7 +430,7 @@ function file_field(string $label, string $name, string $value, string $upload, 
       <label class="field"><span>Email</span><input type="text" name="socials[email]" value="<?= h($c['socials']['email'] ?? '') ?>" placeholder="hello@…"></label>
       <small style="margin:-8px 0 14px">Порожнє поле — іконку не видно.</small>
       <?= file_field('Політика конфіденційності', 'footer[privacy]', (string)($c['footer']['privacy'] ?? ''), 'up_footer_privacy') ?>
-      <?= file_field('Умови', 'footer[terms]', (string)($c['footer']['terms'] ?? ''), 'up_footer_terms') ?>
+      <?= file_field('Договір оферти', 'footer[terms]', (string)($c['footer']['terms'] ?? ''), 'up_footer_terms') ?>
     </div>
   </div>
 
@@ -450,47 +443,6 @@ function file_field(string $label, string $name, string $value, string $upload, 
 
 <script>
 (function () {
-  var list = document.getElementById('bonuses');
-  function renumber() {
-    Array.prototype.forEach.call(list.querySelectorAll('.bonus-item'), function (item, i) {
-      item.querySelector('.bonus-num').textContent = 'Бонус ' + (i + 1);
-      item.querySelectorAll('[data-name]').forEach(function (el) {
-        el.name = 'bonuses[' + i + '][' + el.getAttribute('data-name') + ']';
-      });
-      var f = item.querySelector('[data-upload-bonus]');
-      if (f) f.name = 'up_bonuses_' + i + '_url';
-    });
-  }
-  list.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-act]');
-    if (!b) return;
-    var item = b.closest('.bonus-item');
-    var act = b.getAttribute('data-act');
-    if (act === 'dup') {
-      var copy = item.cloneNode(true);
-      var f = copy.querySelector('input[type=file]'); if (f) f.value = '';
-      var open = copy.querySelector('.open'); if (open) open.remove();
-      item.after(copy);
-    } else if (act === 'del') {
-      if (list.querySelectorAll('.bonus-item').length === 1) {
-        item.querySelectorAll('input[type=text]').forEach(function (i) { i.value = ''; });
-      } else if (confirm('Видалити цей бонус?')) item.remove();
-    } else if (act === 'up' && item.previousElementSibling) {
-      item.parentNode.insertBefore(item, item.previousElementSibling);
-    } else if (act === 'down' && item.nextElementSibling) {
-      item.parentNode.insertBefore(item.nextElementSibling, item);
-    }
-    renumber();
-  });
-  document.getElementById('addBonus').addEventListener('click', function () {
-    var items = list.querySelectorAll('.bonus-item');
-    var copy = items[items.length - 1].cloneNode(true);
-    copy.querySelectorAll('input[type=text], input[type=file]').forEach(function (i) { i.value = ''; });
-    var cb = copy.querySelector('[data-name=visible]'); if (cb) cb.checked = true;
-    var open = copy.querySelector('.open'); if (open) open.remove();
-    list.appendChild(copy);
-    renumber();
-  });
   // Попередження, якщо файл більший за ліміт хостингу
   var max = <?= (int)$maxUpload ?>;
   document.getElementById('form').addEventListener('change', function (e) {

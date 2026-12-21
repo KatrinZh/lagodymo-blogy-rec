@@ -49,11 +49,13 @@
   }
   function speedLabel(s) { return String(s).replace(".", ",") + "×"; }
 
-  function buildPlayer(root, day, index) {
+  // opts: { video, poster, label, dark }. Повертає { video } або { iframe }, або {} без відео.
+  function buildPlayer(root, opts) {
     var frame = $(".player__frame", root);
-    var url = (day.video || "").trim();
-    var poster = day.poster || "assets/video-thumb.jpg";
-    var label = "День " + (index + 1) + " · запис";
+    var url = (opts.video || "").trim();
+    var poster = opts.poster || (opts.dark ? "" : "assets/video-thumb.webp");
+    var label = opts.label || "Відео";
+    var playCls = opts.dark ? "video__play video__play--line" : "video__play";
 
     if (url && !isFile(url) && embedUrl(url)) {
       var iframe = document.createElement("iframe");
@@ -63,18 +65,20 @@
       iframe.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
       iframe.allowFullscreen = true;
       frame.appendChild(iframe);
-      return;
+      return { iframe: iframe };
     }
 
     if (!url) {
       frame.classList.add("player__frame--empty");
-      var img = document.createElement("img");
-      img.src = poster; img.alt = ""; img.loading = "lazy";
-      frame.appendChild(img);
+      if (poster) {
+        var img = document.createElement("img");
+        img.src = poster; img.alt = ""; img.loading = "lazy";
+        frame.appendChild(img);
+      }
       frame.insertAdjacentHTML("beforeend",
-        '<span class="video__play" aria-hidden="true"></span>' +
+        '<span class="' + playCls + '" aria-hidden="true"></span>' +
         '<span class="video__label">Відео скоро з’явиться</span>');
-      return;
+      return {};
     }
 
     frame.classList.add("player__frame--video");
@@ -84,7 +88,7 @@
     video.setAttribute("playsinline", "");
     video.setAttribute("webkit-playsinline", "");
     video.setAttribute("controlslist", "nodownload");
-    video.poster = poster;
+    if (poster) video.poster = poster;
     video.src = url;
     video.setAttribute("aria-label", label);
     frame.appendChild(video);
@@ -94,8 +98,8 @@
     cover.type = "button";
     cover.className = "player__cover";
     cover.setAttribute("aria-label", "Відтворити: " + label);
-    cover.innerHTML = '<span class="video__play" aria-hidden="true"></span><span class="video__label">' + label + "</span>";
-    cover.style.backgroundImage = "linear-gradient(rgba(38,38,36,.05), rgba(38,38,36,.55)), url(\"" + poster.replace(/"/g, "%22") + "\")";
+    cover.innerHTML = '<span class="' + playCls + '" aria-hidden="true"></span><span class="video__label">' + label + "</span>";
+    if (poster) cover.style.backgroundImage = "linear-gradient(rgba(38,38,36,.05), rgba(38,38,36,.55)), url(\"" + poster.replace(/"/g, "%22") + "\")";
     frame.appendChild(cover);
 
     // Панель керування
@@ -240,6 +244,7 @@
       else if (e.key === "f") { fsBtn.click(); }
       else if (e.key === "Escape") { closeMenu(); }
     });
+    return { video: video };
   }
 
   // ---------- Рендер сторінки з content.json ----------
@@ -285,7 +290,7 @@
         if (j) t.appendChild(document.createElement("br"));
         t.appendChild(document.createTextNode(line));
       });
-      buildPlayer($(".player", node), day, i);
+      buildPlayer($(".player", node), { video: day.video, poster: day.poster, label: "День " + (i + 1) + " · запис" });
       var link = $(".pill-link", node);
       if (day.slides || day.slidesLabel) {
         $(".pill-link__label", link).textContent = day.slidesLabel || "Презентація";
@@ -304,21 +309,157 @@
     if (!days.length || blocks.days === false) { records.hidden = true; buttons.hidden = true; }
     buttons.style.gridTemplateColumns = "repeat(" + Math.max(1, Math.min(days.length, 3)) + ", 1fr)";
 
-    // Бонуси
-    var bonuses = (c.bonuses || []).filter(function (b) { return b.visible !== false && (b.title || b.url); });
-    var wrap = $(".bonuses");
-    var tplBonus = $("#tpl-bonus");
-    wrap.innerHTML = "";
-    bonuses.forEach(function (b) {
-      var node = tplBonus.content.firstElementChild.cloneNode(true);
-      $(".bonus__text", node).textContent = b.title || "Бонус";
-      setLink(node, b.url || "");
-      wrap.appendChild(node);
-    });
-    if (!bonuses.length) wrap.hidden = true;
+    // Бонус-практика
+    if (blocks.practice !== false) setupPractice(c.practice || {});
 
     startTimer(c);
     startReveal();
+  }
+
+  // ---------- Бонус-практика ----------
+  var UNLOCK_KEY = "lagodymo-practice-unlocked";
+
+  function toast(text) {
+    var t = $(".copied-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.className = "copied-toast";
+      t.setAttribute("role", "status");
+      document.body.appendChild(t);
+    }
+    t.textContent = text;
+    t.classList.add("is-on");
+    clearTimeout(t._id);
+    t._id = setTimeout(function () { t.classList.remove("is-on"); }, 1800);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      if (ok) resolve(); else reject();
+    });
+  }
+
+  function setupPrompts(texts) {
+    $all(".prompt").forEach(function (card) {
+      var key = card.getAttribute("data-prompt");
+      var textEl = $(".prompt__text", card);
+      var custom = texts && typeof texts[key] === "string" ? texts[key].trim() : "";
+      if (custom) textEl.textContent = custom;
+      var text = textEl.textContent.trim();
+      if (!text) {
+        card.classList.add("is-empty");
+        textEl.textContent = "Текст промпту скоро зʼявиться тут.";
+      }
+      var head = $(".prompt__head", card), tog = $(".prompt__toggle", card);
+      function setOpen(on) {
+        card.classList.toggle("is-open", on);
+        head.setAttribute("aria-expanded", on ? "true" : "false");
+        tog.setAttribute("aria-label", on ? "Згорнути промпт" : "Розгорнути промпт");
+      }
+      head.addEventListener("click", function () { setOpen(!card.classList.contains("is-open")); });
+      tog.addEventListener("click", function () { setOpen(!card.classList.contains("is-open")); });
+      $all(".prompt__copy, .prompt__copy-big", card).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (!text) return;
+          copyText(text).then(function () {
+            toast("Промпт скопійовано");
+            var small = $(".prompt__copy", card);
+            small.classList.add("is-copied");
+            setTimeout(function () { small.classList.remove("is-copied"); }, 2000);
+          }, function () {
+            setOpen(true);
+            toast("Виділи текст промпту й скопіюй вручну");
+          });
+        });
+      });
+    });
+  }
+
+  function setupPractice(p) {
+    var section = $(".practice");
+    if (!section) return;
+    if (p.visible === false) { section.hidden = true; return; }
+
+    var pdf = $('[data-practice="pdf"]');
+    if (pdf) setLink(pdf, (p.pdf || "").trim());
+    setupPrompts(p.prompts || {});
+
+    var need = Math.max(0, parseInt(p.unlockSeconds, 10));
+    if (isNaN(need)) need = 60;
+    var player = buildPlayer($(".p-video .player"), { video: p.video, poster: p.poster, label: "Як пройти практику", dark: true });
+    var lock = $(".p-lock"), lockText = $(".p-lock__text"), fill = $(".p-lock__fill");
+    var hasVideo = !!(player.video || player.iframe);
+    var unlocked = false;
+    try { unlocked = localStorage.getItem(UNLOCK_KEY) === "1"; } catch (e) {}
+
+    // Без відео (або коли відкриття вимкнено) — усе відкрито одразу
+    if (!hasVideo || need === 0 || unlocked) {
+      if (!hasVideo || need === 0) lock.hidden = true;
+      else done(false);
+      return;
+    }
+
+    section.classList.add("is-locked");
+    var watched = 0;
+    function progress() { fill.style.setProperty("--progress", Math.min(1, watched / need)); }
+    progress();
+
+    function done(animate) {
+      section.classList.remove("is-locked");
+      lock.classList.add("is-done");
+      lockText.innerHTML = 'Готово! Файл практики та промпти вже нижче. <a href="#step-1">Перейти до кроку&nbsp;1&nbsp;↓</a>';
+      try { localStorage.setItem(UNLOCK_KEY, "1"); } catch (e) {}
+      if (animate) {
+        section.classList.add("is-unlocking");
+        setTimeout(function () { section.classList.remove("is-unlocking"); }, 1600);
+      }
+    }
+    function addWatched(sec) {
+      if (!section.classList.contains("is-locked")) return;
+      watched += sec;
+      progress();
+      if (watched >= need) done(true);
+    }
+
+    if (player.video) {
+      // Рахуємо лише реально переглянутий час (перемотування не зараховується)
+      var v = player.video, last = null;
+      v.addEventListener("timeupdate", function () {
+        var t = v.currentTime;
+        if (last !== null && !v.paused && !v.seeking) {
+          var d = t - last;
+          if (d > 0 && d < 1.5) addWatched(d);
+        }
+        last = t;
+      });
+      v.addEventListener("seeking", function () { last = null; });
+    } else {
+      // YouTube / Vimeo: таймер стартує, коли користувач натиснув на відео
+      var started = false;
+      window.addEventListener("blur", function () {
+        setTimeout(function () {
+          if (started || document.activeElement !== player.iframe) return;
+          started = true;
+          var id = setInterval(function () {
+            addWatched(1);
+            if (!section.classList.contains("is-locked")) clearInterval(id);
+          }, 1000);
+        }, 0);
+      });
+    }
   }
 
   // ---------- Що відбувається, коли час вийшов ----------
@@ -392,7 +533,7 @@
   // ---------- Поява блоків під час прокрутки ----------
   function startReveal() {
     if (!("IntersectionObserver" in window)) return;
-    var els = $all(".stat, .hero__text, .timer, .day-buttons, .day-card, .bonus, .footer__inner");
+    var els = $all(".stat, .hero__text, .timer, .day-buttons, .day-card, .p-hero > *, .p-video > *, .p-final, .footer__inner");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }

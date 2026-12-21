@@ -104,7 +104,7 @@
           </div>
           <label class="field"><span>Заголовок (Enter — новий рядок)</span><textarea name="days[0][title]">День 1. Блог,
 у якому залипають</textarea></label>
-          <label class="field"><span>Відео</span><input type="text" name="days[0][video]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_0_video" accept="video/*"></span></label>          <label class="field"><span>Обкладинка відео <a class="open" href="../assets/video-thumb.jpg" target="_blank" rel="noopener">відкрити ↗</a></span><input type="text" name="days[0][poster]" value="assets/video-thumb.jpg" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_0_poster" accept="image/*"></span><small>Картинка 16:9, яку видно до запуску відео.</small></label>          <label class="field"><span>Презентація</span><input type="text" name="days[0][slides]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_0_slides"></span><small>PDF, посилання на Google Slides, Canva тощо.</small></label>        </div>
+          <label class="field"><span>Відео</span><input type="text" name="days[0][video]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_0_video" accept="video/*"></span></label>          <label class="field"><span>Обкладинка відео <a class="open" href="../assets/video-thumb.webp" target="_blank" rel="noopener">відкрити ↗</a></span><input type="text" name="days[0][poster]" value="assets/video-thumb.webp" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_0_poster" accept="image/*"></span><small>Картинка 16:9, яку видно до запуску відео.</small></label>          <label class="field"><span>Презентація</span><input type="text" name="days[0][slides]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_0_slides"></span><small>PDF, посилання на Google Slides, Canva тощо.</small></label>        </div>
               <div class="item">
           <div class="item-head"><strong>День 2</strong>
             <label class="toggle" style="border:0;padding:0"><input type="checkbox" name="days[1][visible]" value="1" checked=""> показувати</label></div>
@@ -114,7 +114,7 @@
           </div>
           <label class="field"><span>Заголовок (Enter — новий рядок)</span><textarea name="days[1][title]">День 2. Блог,
 де хочуть купити</textarea></label>
-          <label class="field"><span>Відео</span><input type="text" name="days[1][video]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_1_video" accept="video/*"></span></label>          <label class="field"><span>Обкладинка відео <a class="open" href="../assets/video-thumb.jpg" target="_blank" rel="noopener">відкрити ↗</a></span><input type="text" name="days[1][poster]" value="assets/video-thumb.jpg" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_1_poster" accept="image/*"></span><small>Картинка 16:9, яку видно до запуску відео.</small></label>          <label class="field"><span>Презентація</span><input type="text" name="days[1][slides]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_1_slides"></span><small>PDF, посилання на Google Slides, Canva тощо.</small></label>        </div>
+          <label class="field"><span>Відео</span><input type="text" name="days[1][video]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_1_video" accept="video/*"></span></label>          <label class="field"><span>Обкладинка відео <a class="open" href="../assets/video-thumb.webp" target="_blank" rel="noopener">відкрити ↗</a></span><input type="text" name="days[1][poster]" value="assets/video-thumb.webp" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_1_poster" accept="image/*"></span><small>Картинка 16:9, яку видно до запуску відео.</small></label>          <label class="field"><span>Презентація</span><input type="text" name="days[1][slides]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_1_slides"></span><small>PDF, посилання на Google Slides, Canva тощо.</small></label>        </div>
           </div>
 
     <div class="card">
@@ -302,7 +302,7 @@
         button: val("days[" + i + "][button]"),
         title: form.elements["days[" + i + "][title]"].value.replace(/\r/g, "").trim(),
         video: val("days[" + i + "][video]"),
-        poster: val("days[" + i + "][poster]") || "assets/video-thumb.jpg",
+        poster: val("days[" + i + "][poster]") || "assets/video-thumb.webp",
         slides: val("days[" + i + "][slides]"),
         slidesLabel: val("days[" + i + "][slidesLabel]")
       });

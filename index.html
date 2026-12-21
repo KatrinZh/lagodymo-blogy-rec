@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Запис інтенсиву «Лагодимо блоги» · Plītkarka</title>
-  <meta name="description" content="Запис інтенсиву «Лагодимо блоги»: усе, що ми розібрали за 2 дні. Відео, презентації та бонуси." />
+  <meta name="description" content="Запис інтенсиву «Лагодимо блоги»: усе, що ми розібрали за 2 дні. Відео, презентації та бонус-практика." />
   <meta property="og:title" content="Запис інтенсиву «Лагодимо блоги»" />
   <meta property="og:description" content="Усе, що ми розібрали за 2 дні, — тепер у записі." />
   <meta property="og:image" content="assets/video-thumb.jpg" />
@@ -21,7 +21,7 @@
   <header class="header">
     <div class="header__inner container">
       <a class="logo" href="#top" aria-label="Plītkarka — на початок">
-        <img src="assets/logo.png" alt="Plītkarka" width="88" height="16" />
+        <img src="assets/logo.webp" alt="Plītkarka" width="88" height="16" />
       </a>
       <nav class="socials" aria-label="Соцмережі">
         <a class="socials__link" data-social="telegram" href="#" target="_blank" rel="noopener" aria-label="Telegram">
@@ -88,18 +88,192 @@
     <!-- ЗАПИСИ (заповнюються з data/content.json) -->
     <section class="records container" aria-label="Записи інтенсиву" data-block="days"></section>
 
-    <!-- БОНУСИ (заповнюються з data/content.json) -->
-    <section class="bonuses container" aria-label="Бонуси" data-block="bonuses"></section>
+    <!-- БОНУС-ПРАКТИКА -->
+    <section class="practice" id="practice" aria-labelledby="practice-title" data-block="practice">
+      <div class="p-hero container">
+        <p class="p-badge"><span class="p-badge__text">БОНУС-ПРАКТИКА</span><span class="p-badge__code" aria-hidden="true"></span></p>
+        <h2 class="p-hero__title" id="practice-title">
+          <span class="p-hero__line">Як знайти свою</span>
+          <span class="p-hero__line">унікальність</span>
+          <img class="p-hero__script" src="assets/script-supersyla.webp" alt="і суперсилу" width="271" height="56" />
+        </h2>
+        <div class="p-hero__body">
+          <img class="p-hero__finger" src="assets/fingerprint.webp" alt="" width="219" height="315" loading="lazy" />
+          <p class="p-hero__lead">Тобі не потрібно вигадувати собі образ, який сподобається всім</p>
+          <p class="p-hero__text">Треба зрозуміти, за які твої реальні особливості потрібні люди захочуть стежити за тобою і чому їм буде вигідно купити саме в тебе.</p>
+        </div>
+        <p class="p-hero__for">Ця практика для тебе, якщо:</p>
+        <ul class="p-list">
+          <li>Розповідаєш про себе, а відгуку немає: здається, твоє особисте нікому не цікаве.</li>
+          <li>Не розумієш, які твої риси й історії варто показувати в блозі, а які ні.</li>
+          <li>Тебе люблять і читають, але симпатія не перетворюється на продажі.</li>
+        </ul>
+        <a class="btn btn--red btn--block" href="#practice-video">Дивитися відеоінструкцію</a>
+      </div>
+
+      <div class="p-video container" id="practice-video">
+        <h2 class="p-title p-title--center">Як пройти практику</h2>
+        <div class="player player--dark"><div class="player__frame"></div></div>
+        <div class="p-lock" role="status" aria-live="polite">
+          <svg class="p-lock__icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3M18.5 6.5l1.3-1.3"/></svg>
+          <p class="p-lock__text">Файл практики та промпти до нього зʼявляться за 1&nbsp;хвилину після перегляду.</p>
+          <span class="p-lock__bar" aria-hidden="true"><span class="p-lock__fill"></span></span>
+        </div>
+      </div>
+
+      <div class="p-steps" id="practice-steps">
+        <!-- КРОК 1 -->
+        <div class="p-step container" id="step-1">
+          <p class="p-step__badge">Крок 1</p>
+          <h2 class="p-title">Обери, як проходити</h2>
+          <ol class="routes">
+            <li class="route"><span class="route__num">01</span><div><p class="route__title">Без ШІ</p><p class="route__text">Пройди кроки 1–7 у файлі самостійно. ШІ не обовʼязковий.</p></div></li>
+            <li class="route"><span class="route__num">02</span><div><p class="route__title">Одразу з ШІ</p><p class="route__text">Завантаж файл у нейромережу і встав Промпт 1 нижче — ШІ проведе тебе за всіма питаннями практики.</p></div></li>
+            <li class="route"><span class="route__num">03</span><div><p class="route__title">Сама + ШІ для глибини</p><p class="route__text">Спершу відповідай у файлі сама, потім надішли відповіді ШІ разом із Промптом 2.</p></div></li>
+          </ol>
+          <p class="p-note">✦ Порада: пройди практику двічі в різних ШІ — в одній одразу з Промптом 1, в іншій спершу сама, а потім із промптами. Порівняй, що знайшлося.</p>
+        </div>
+
+        <!-- КРОК 2 -->
+        <div class="p-step container" id="step-2">
+          <p class="p-step__badge">Крок 2</p>
+          <h2 class="p-title">Завантаж файл практики</h2>
+          <p class="p-text">Практика «Як знайти свою унікальність і суперсилу»: 7 кроків, які допоможуть зрозуміти, за що тебе обирають, і перетворити це на контент, що продає. Там, де треба щось записати, вистачить кількох фраз. Можна відповідати голосом у нотатки.</p>
+          <a class="btn btn--red btn--block" data-practice="pdf" href="#" target="_blank" rel="noopener" download>Завантажити файл (PDF)</a>
+        </div>
+
+        <!-- КРОК 3 -->
+        <div class="p-step container" id="step-3">
+          <p class="p-step__badge">Крок 3</p>
+          <h2 class="p-title">Пройди практику</h2>
+          <p class="p-text">Відкрий окремий чат у будь-якій нейромережі. Можна відповідати голосом. Якщо вже пройшла основну практику, надішли свої відповіді, щоб не повторювати роботу.</p>
+          <div class="p-box">
+            <p class="p-box__title">Без ШІ</p>
+            <p class="p-box__text">Відповідай прямо у файлі — кроки 1–7. Промпти нижче можна не використовувати.</p>
+          </div>
+          <article class="prompt is-open" data-prompt="p1">
+            <button class="prompt__head" type="button" aria-expanded="true">
+              <span class="prompt__label">Промпт 1 · одразу з ШІ</span>
+              <span class="prompt__title">Пройди всю практику разом із ШІ</span>
+              <span class="prompt__hint">Спершу завантаж у нейромережу файл практики, потім надішли цей промпт.</span>
+            </button>
+            <div class="prompt__bar">
+              <button class="prompt__copy" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.75" y="7.75" width="12.5" height="12.5"/><path d="M7.75 7.5V3.75h12.5v12.5H16.5"/></svg><span>Скопіювати</span></button>
+              <button class="prompt__toggle" type="button" aria-label="Згорнути промпт"><span class="prompt__pm" aria-hidden="true"></span></button>
+            </div>
+            <div class="prompt__body">
+              <div class="prompt__inner">
+                <div class="prompt__text">Вивчи прикладений практикум і допоможи мені пройти його від початку до кінця у форматі живого діалогу.
+
+Став питання по одному, спирайся на мої попередні відповіді й не питай повторно те, що вже знаєш. Якщо мені складно відповісти, допоможи згадати конкретні ситуації з життя чи роботи. Не вигадуй за мене факти й особисті історії.
+
+Не обмежуйся очевидними висновками. Допоможи мені побачити цінність навіть у тих особливостях, які я вважаю звичайними або сприймаю як недоліки.
+
+Особливу увагу приділи тому, як мої риси характеру, переконання, звички й життєвий досвід можуть допомогти мені залучати свою аудиторію і продавати мої продукти.
+
+У фіналі збери результати всіх завдань, сформулюй мою унікальність і запропонуй конкретні ідеї контенту із зазначенням, яку реакцію аудиторії вони можуть викликати і як працюватимуть на продажі.
+
+Говори простою мовою, без маркетингових кліше. Не перевантажуй мене питаннями заради питань. Починай.</div>
+                <button class="btn btn--red btn--block prompt__copy-big" type="button">Скопіювати промпт</button>
+              </div>
+            </div>
+          </article>
+          <article class="prompt" data-prompt="p2">
+            <button class="prompt__head" type="button" aria-expanded="false">
+              <span class="prompt__label">Промпт 2 · сама + ШІ</span>
+              <span class="prompt__title">Допоможи мені намацати себе</span>
+              <span class="prompt__hint">Якщо проходиш практику спочатку самостійно — для поглиблення відповідей.</span>
+            </button>
+            <div class="prompt__bar">
+              <button class="prompt__copy" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.75" y="7.75" width="12.5" height="12.5"/><path d="M7.75 7.5V3.75h12.5v12.5H16.5"/></svg><span>Скопіювати</span></button>
+              <button class="prompt__toggle" type="button" aria-label="Розгорнути промпт"><span class="prompt__pm" aria-hidden="true"></span></button>
+            </div>
+            <div class="prompt__body">
+              <div class="prompt__inner">
+                <div class="prompt__text">Ти — мій маркетинговий інтервʼюер. Допоможи знайти реальні особливості моєї особистості й досвіду, які можуть зближувати мене з потрібною аудиторією і впливати на її вибір фахівця чи продукту. Не роби психологічний портрет заради портрета.
+
+Мої вступні: [чим займаюся, що продаю або хочу продавати, кому, за якою ціною, які відповіді на практику вже є]. Якщо чогось бракує, уточни лише необхідне. Якщо я вже дала матеріал, не питай знову.
+
+Став по одному питанню. Шукай конкретні епізоди, а не прикметники. Почни з 5 напрямів: що в мені викликає різні реакції; де я не схожа на інших; чим схожа на клієнтів; який досвід мене змінив; що в мені цінують інші, а я не помічаю. Використовуй мої відповіді, щоб ставити наступне питання.
+
+Якщо я кажу «відповідальна», запитай, коли це змінило результат для іншої людини. Якщо помічаєш суперечність, яка може бути цікава потрібній аудиторії, допоможи мені її розкрити. Не вимагай інтимних подробиць, не став діагнозів, не вигадуй за мене історій.
+
+Почни максимум із пʼяти питань. Якщо після цього матеріалу достатньо, зупинись; якщо ні — запропонуй ще 2–3 точкові питання і запитай, чи хочу я продовжити. Я можу зупинити інтервʼю в будь-який момент.
+
+Наприкінці виділи до пʼяти особливостей із реальними епізодами, які їх підтверджують. Окремо покажи, де вже видно можливий звʼязок із покупцем, а де поки лише гіпотеза. Не хвали мене автоматично і не перетворюй кожну рису на перевагу.</div>
+                <button class="btn btn--red btn--block prompt__copy-big" type="button">Скопіювати промпт</button>
+              </div>
+            </div>
+          </article>
+          <div class="p-tip">
+            <p class="p-tip__title">Якщо хочеш швидше</p>
+            <p class="p-tip__text">Пропусти інтервʼю: надішли ШІ одну-дві особливості й реальні історії з кроку 1, потім одразу використовуй промпт 2.</p>
+          </div>
+        </div>
+
+        <!-- КРОК 4 -->
+        <div class="p-step container" id="step-4">
+          <p class="p-step__badge">Крок 4 · додатково</p>
+          <h2 class="p-title">Промпти про гроші</h2>
+          <p class="p-text">Продовжуй у тому самому чаті. Якщо починаєш новий, приклади свої відповіді та матеріали кроків 2–7.</p>
+          <article class="prompt" data-prompt="money1">
+            <button class="prompt__head" type="button" aria-expanded="false">
+              <span class="prompt__label">Промпт 1</span>
+              <span class="prompt__title">Знайди своїх і мою комерційну суперсилу</span>
+              <span class="prompt__hint">Одна основна суперсила і формула «Я допомагаю [кому] отримати [результат] завдяки…».</span>
+            </button>
+            <div class="prompt__bar">
+              <button class="prompt__copy" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.75" y="7.75" width="12.5" height="12.5"/><path d="M7.75 7.5V3.75h12.5v12.5H16.5"/></svg><span>Скопіювати</span></button>
+              <button class="prompt__toggle" type="button" aria-label="Розгорнути промпт"><span class="prompt__pm" aria-hidden="true"></span></button>
+            </div>
+            <div class="prompt__body">
+              <div class="prompt__inner">
+                <div class="prompt__text"></div>
+                <button class="btn btn--red btn--block prompt__copy-big" type="button">Скопіювати промпт</button>
+              </div>
+            </div>
+          </article>
+          <article class="prompt" data-prompt="money2">
+            <button class="prompt__head" type="button" aria-expanded="false">
+              <span class="prompt__label">Промпт 2</span>
+              <span class="prompt__title">Перетвори мою особистість на контент і продажі</span>
+              <span class="prompt__hint">8–12 ідей контенту і 2–3 звʼязки на твій продукт.</span>
+            </button>
+            <div class="prompt__bar">
+              <button class="prompt__copy" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.75" y="7.75" width="12.5" height="12.5"/><path d="M7.75 7.5V3.75h12.5v12.5H16.5"/></svg><span>Скопіювати</span></button>
+              <button class="prompt__toggle" type="button" aria-label="Розгорнути промпт"><span class="prompt__pm" aria-hidden="true"></span></button>
+            </div>
+            <div class="prompt__body">
+              <div class="prompt__inner">
+                <div class="prompt__text"></div>
+                <button class="btn btn--red btn--block prompt__copy-big" type="button">Скопіювати промпт</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="p-final container">
+        <div class="remember">
+          <img class="remember__gem" src="assets/diamond.webp" alt="" width="97" height="89" loading="lazy" />
+          <p class="remember__label">ПАМʼЯТАЙ</p>
+          <p class="remember__text">Якщо витрачаєш час, сили й гроші на блог, бери з блогу максимум</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer" data-block="footer">
     <div class="footer__inner container">
       <nav class="footer__links" aria-label="Документи">
-        <a data-footer="privacy" href="#">Політика конфіденційності</a>
-        <a data-footer="terms" href="#">Умови</a>
+        <a data-footer="privacy" href="#" target="_blank" rel="noopener">Політика конфіденційності</a>
+        <a data-footer="terms" href="#" target="_blank" rel="noopener">Договір оферти</a>
       </nav>
       <hr class="footer__divider" />
-      <p class="footer__copy">©2026 Пліткарка / U.core. Усі права захищені.</p>
+      <div class="footer__legal">
+        <p>ФОП Борисенко Катерина Євгенівна<br />3620902886</p>
+        <p>ФОП Підченко Владислав Станіславович<br />3608603636</p>
+      </div>
       <a class="btn btn--outline" href="#top">
         <span>Вгору</span>
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
@@ -120,13 +294,6 @@
     </article>
   </template>
 
-  <template id="tpl-bonus">
-    <a class="bonus" target="_blank" rel="noopener">
-      <img class="bonus__icon" src="assets/cassette.webp" alt="" width="56" height="56" />
-      <span class="bonus__text"></span>
-      <span class="bonus__arrow" aria-hidden="true">→</span>
-    </a>
-  </template>
 
   <script src="script.js"></script>
 </body>

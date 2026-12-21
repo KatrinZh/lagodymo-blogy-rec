@@ -13,7 +13,7 @@
     "timer": true,
     "dayButtons": true,
     "days": true,
-    "bonuses": true,
+    "practice": true,
     "footer": true
   },
   "socials": {
@@ -27,29 +27,35 @@
       "button": "ДЕНЬ 1",
       "title": "День 1. Блог,\nу якому залипають",
       "video": "",
-      "poster": "assets/video-thumb.jpg",
+      "poster": "assets/video-thumb.webp",
       "slides": "",
       "slidesLabel": "Презентація · День 1"
     },
     {
-      "visible": true,
+      "visible": false,
       "button": "ДЕНЬ 2",
       "title": "День 2. Блог,\nде хочуть купити",
       "video": "",
-      "poster": "assets/video-thumb.jpg",
+      "poster": "assets/video-thumb.webp",
       "slides": "",
       "slidesLabel": "Презентація · День 2"
-    }
-  ],
-  "bonuses": [
-    {
-      "visible": true,
-      "title": "Практика: як знайти свою унікальність і суперсилу",
-      "url": ""
     }
   ],
   "footer": {
     "privacy": "",
     "terms": ""
+  },
+  "practice": {
+    "visible": true,
+    "video": "",
+    "poster": "",
+    "unlockSeconds": 60,
+    "pdf": "",
+    "prompts": {
+      "p1": "",
+      "p2": "",
+      "money1": "",
+      "money2": ""
+    }
   }
 }
