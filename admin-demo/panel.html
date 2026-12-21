@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="uk"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Демо адмінки · Лагодимо блоги</title>
+<style>
+  :root { --red:#bd2612; --ink:#252522; --muted:#6f6f6e; --line:#dfdfdf; --bg:#f2f2f2; --card:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 120px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom: 20px; }
+  .top a { color: var(--red); }
+  .card { background:var(--card); border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 6px 20px -10px rgba(0,0,0,.15); }
+  .field { display:block; margin-bottom: 14px; }
+  .field > span:first-child { display:block; font-weight:600; margin-bottom:4px; }
+  input[type=text], input[type=password], input[type=datetime-local], textarea {
+    width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff;
+  }
+  textarea { min-height: 64px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid rgba(189,38,18,.35); border-color: var(--red); }
+  .upload { display:block; font-size:13px; color:var(--muted); margin-top:6px; }
+  .upload input { font-size: 13px; max-width: 100%; }
+  small { display:block; color:var(--muted); font-size:13px; margin-top:4px; }
+  .open { font-weight: 400; font-size: 13px; color: var(--red); margin-left: 6px; }
+  .toggle { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #f0f0f0; cursor:pointer; }
+  .toggle:last-child { border-bottom:0; }
+  .toggle input { width:20px; height:20px; accent-color: var(--red); }
+  .item { border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; background:#fcfcfb; }
+  .item-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap: wrap; }
+  .item-head strong { font-size: 16px; }
+  .actions { display:flex; gap:6px; flex-wrap: wrap; }
+  button, .btn { font:inherit; border-radius:999px; padding:8px 14px; border:1px solid var(--line); background:#fff; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:#bbb; }
+  .primary { background:var(--red); border-color:var(--red); color:#fff; font-weight:600; padding:12px 22px; }
+  .primary:hover { background:#a82010; }
+  .danger { color: var(--red); }
+  .savebar button, .savebar .btn { white-space: nowrap; }
+  .btn { text-decoration: none; display: inline-block; }
+  @media (max-width: 420px) { .savebar .primary { padding: 10px 16px; } .savebar .wrap { gap: 8px; } }
+  .savebar { position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.92); backdrop-filter: blur(8px); border-top:1px solid var(--line); }
+  .savebar .wrap { padding: 12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .msg { padding:12px 16px; border-radius:12px; margin-bottom:16px; }
+  .ok { background:#e8f5e9; color:#1b5e20; }
+  .err { background:#fdecea; color:#8a1c0f; }
+  .login { max-width: 380px; margin: 12vh auto; }
+  .row2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body><div style="background:#252522;color:#fff;padding:10px 16px;font-size:14px;text-align:center"><b>Демо адмінки.</b> Зміни зберігаються лише у вашому браузері, файли тут не завантажуються. Справжня адмінка працює на хостингу за адресою <b>/admin/</b>.</div>
+<form method="post" enctype="multipart/form-data" id="form">
+  
+  <input type="hidden" name="action" value="save">
+  <div class="wrap">
+    <div class="top">
+      <div><h1>Адмінка</h1><span style="color:var(--muted)">Лагодимо блоги · запис інтенсиву</span></div>
+      <a href="../?demo=1" target="_blank" rel="noopener">Відкрити сайт ↗</a>
+    </div>
+
+            
+    <div class="card">
+      <h2>Таймер</h2>
+      <label class="field"><span>Запис доступний до (київський час)</span>
+        <input type="datetime-local" name="deadline" value="2027-01-05T23:59"></label>
+      <div class="row2">
+        <label class="field"><span>Заголовок таймера</span><input type="text" name="timerTitle" value="Запис доступний ще:"></label>
+        <label class="field"><span>Текст, коли час вийшов</span><input type="text" name="timerEndedText" value="Доступ до запису завершено"></label>
+      </div>
+            <div class="field"><span style="display:block;font-weight:600;margin-bottom:4px">Коли час вийде</span>
+        <label class="toggle"><input type="radio" name="onTimerEnd" value="nothing" checked=""> Нічого не робити, лише показати текст</label>
+        <label class="toggle"><input type="radio" name="onTimerEnd" value="hideVideos"> Сховати записи (відео, презентації й кнопки «День 1 / День 2»)</label>
+        <label class="toggle"><input type="radio" name="onTimerEnd" value="redirect"> Перенаправити на інший сайт</label>
+        <input type="text" name="redirectUrl" value="" placeholder="https://…" style="margin-top:6px">
+        <small>Адреса для перенаправлення. Спрацює одразу після нуля на таймері, а також для всіх, хто відкриє сторінку пізніше.</small>
+      </div>
+      <label class="field"><span>Червона плашка</span><input type="text" name="badge" value="ЗАПИС ІНТЕНСИВУ  ·  21–22 ГРУДНЯ  ·  2 ДНІ"></label>
+    </div>
+
+    <div class="card">
+      <h2>Показувати блоки</h2>
+              <label class="toggle"><input type="checkbox" name="blocks[badge]" value="1" checked=""> Червона плашка з датами</label>
+              <label class="toggle"><input type="checkbox" name="blocks[photo]" value="1" checked=""> Фото</label>
+              <label class="toggle"><input type="checkbox" name="blocks[stats]" value="1" checked=""> Плашки «5 · 3 · 1» на фото</label>
+              <label class="toggle"><input type="checkbox" name="blocks[intro]" value="1" checked=""> Текст під фото</label>
+              <label class="toggle"><input type="checkbox" name="blocks[timer]" value="1" checked=""> Таймер</label>
+              <label class="toggle"><input type="checkbox" name="blocks[dayButtons]" value="1" checked=""> Кнопки «День 1 / День 2»</label>
+              <label class="toggle"><input type="checkbox" name="blocks[days]" value="1" checked=""> Записи (відео й презентації)</label>
+              <label class="toggle"><input type="checkbox" name="blocks[bonuses]" value="1" checked=""> Бонуси</label>
+              <label class="toggle"><input type="checkbox" name="blocks[footer]" value="1" checked=""> Футер</label>
+          </div>
+
+    <div class="card">
+      <h2>Записи</h2>
+      <small style="margin:-6px 0 14px">Відео: завантажте файл MP4 або вставте посилання на файл, YouTube чи Vimeo.
+        Адмінка покаже ліміт завантаження вашого хостингу. Більші файли залийте через FTP у папку <b>uploads</b> і впишіть <code>uploads/назва-файлу.mp4</code>.</small>
+              <div class="item">
+          <div class="item-head"><strong>День 1</strong>
+            <label class="toggle" style="border:0;padding:0"><input type="checkbox" name="days[0][visible]" value="1" checked=""> показувати</label></div>
+          <div class="row2">
+            <label class="field"><span>Кнопка</span><input type="text" name="days[0][button]" value="ДЕНЬ 1"></label>
+            <label class="field"><span>Підпис презентації</span><input type="text" name="days[0][slidesLabel]" value="Презентація · День 1"></label>
+          </div>
+          <label class="field"><span>Заголовок (Enter — новий рядок)</span><textarea name="days[0][title]">День 1. Блог,
+у якому залипають</textarea></label>
+          <label class="field"><span>Відео</span><input type="text" name="days[0][video]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_0_video" accept="video/*"></span></label>          <label class="field"><span>Обкладинка відео <a class="open" href="../assets/video-thumb.jpg" target="_blank" rel="noopener">відкрити ↗</a></span><input type="text" name="days[0][poster]" value="assets/video-thumb.jpg" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_0_poster" accept="image/*"></span><small>Картинка 16:9, яку видно до запуску відео.</small></label>          <label class="field"><span>Презентація</span><input type="text" name="days[0][slides]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_0_slides"></span><small>PDF, посилання на Google Slides, Canva тощо.</small></label>        </div>
+              <div class="item">
+          <div class="item-head"><strong>День 2</strong>
+            <label class="toggle" style="border:0;padding:0"><input type="checkbox" name="days[1][visible]" value="1" checked=""> показувати</label></div>
+          <div class="row2">
+            <label class="field"><span>Кнопка</span><input type="text" name="days[1][button]" value="ДЕНЬ 2"></label>
+            <label class="field"><span>Підпис презентації</span><input type="text" name="days[1][slidesLabel]" value="Презентація · День 2"></label>
+          </div>
+          <label class="field"><span>Заголовок (Enter — новий рядок)</span><textarea name="days[1][title]">День 2. Блог,
+де хочуть купити</textarea></label>
+          <label class="field"><span>Відео</span><input type="text" name="days[1][video]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_1_video" accept="video/*"></span></label>          <label class="field"><span>Обкладинка відео <a class="open" href="../assets/video-thumb.jpg" target="_blank" rel="noopener">відкрити ↗</a></span><input type="text" name="days[1][poster]" value="assets/video-thumb.jpg" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_1_poster" accept="image/*"></span><small>Картинка 16:9, яку видно до запуску відео.</small></label>          <label class="field"><span>Презентація</span><input type="text" name="days[1][slides]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_days_1_slides"></span><small>PDF, посилання на Google Slides, Canva тощо.</small></label>        </div>
+          </div>
+
+    <div class="card">
+      <h2>Бонуси</h2>
+      <div id="bonuses">
+                          <div class="item bonus-item">
+            <div class="item-head"><strong class="bonus-num">Бонус 1</strong>
+              <div class="actions">
+                <label class="toggle" style="border:0;padding:0 6px 0 0"><input type="checkbox" data-name="visible" name="bonuses[0][visible]" value="1" checked=""> показувати</label>
+                <button type="button" data-act="up" title="Вище">↑</button>
+                <button type="button" data-act="down" title="Нижче">↓</button>
+                <button type="button" data-act="dup">Дублювати</button>
+                <button type="button" data-act="del" class="danger">Видалити</button>
+              </div>
+            </div>
+            <label class="field"><span>Назва</span><input type="text" data-name="title" name="bonuses[0][title]" value="Практика: як знайти свою унікальність і суперсилу"></label>
+            <label class="field"><span>Файл або посилання</span>
+              <input type="text" data-name="url" name="bonuses[0][url]" value="" placeholder="https://… або uploads/файл">
+              <span class="upload">або завантажте файл: <input type="file" data-upload-bonus="" name="up_bonuses_0_url"></span></label>
+          </div>
+              </div>
+      <button type="button" id="addBonus">+ Додати бонус</button>
+    </div>
+
+    <div class="card">
+      <h2>Соцмережі та документи</h2>
+      <div class="row2">
+        <label class="field"><span>Telegram</span><input type="text" name="socials[telegram]" value="" placeholder="https://t.me/…"></label>
+        <label class="field"><span>Instagram</span><input type="text" name="socials[instagram]" value="" placeholder="https://instagram.com/…"></label>
+      </div>
+      <label class="field"><span>Email</span><input type="text" name="socials[email]" value="" placeholder="hello@…"></label>
+      <small style="margin:-8px 0 14px">Порожнє поле — іконку не видно.</small>
+      <label class="field"><span>Політика конфіденційності</span><input type="text" name="footer[privacy]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_footer_privacy"></span></label>      <label class="field"><span>Умови</span><input type="text" name="footer[terms]" value="" placeholder="https://… або uploads/файл"><span class="upload">або завантажте файл: <input type="file" name="up_footer_terms"></span></label>    </div>
+  </div>
+
+  <div class="savebar"><div class="wrap">
+    <button class="primary" type="submit">Зберегти зміни</button>
+    <a class="btn" href="index.html" onclick="sessionStorage.removeItem('lagodymo-demo-auth')">Вийти</a>
+  </div></div>
+</form>
+<form id="logout" action="index.html"></form>
+
+<script>
+(function () {
+  var list = document.getElementById('bonuses');
+  function renumber() {
+    Array.prototype.forEach.call(list.querySelectorAll('.bonus-item'), function (item, i) {
+      item.querySelector('.bonus-num').textContent = 'Бонус ' + (i + 1);
+      item.querySelectorAll('[data-name]').forEach(function (el) {
+        el.name = 'bonuses[' + i + '][' + el.getAttribute('data-name') + ']';
+      });
+      var f = item.querySelector('[data-upload-bonus]');
+      if (f) f.name = 'up_bonuses_' + i + '_url';
+    });
+  }
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b) return;
+    var item = b.closest('.bonus-item');
+    var act = b.getAttribute('data-act');
+    if (act === 'dup') {
+      var copy = item.cloneNode(true);
+      var f = copy.querySelector('input[type=file]'); if (f) f.value = '';
+      var open = copy.querySelector('.open'); if (open) open.remove();
+      item.after(copy);
+    } else if (act === 'del') {
+      if (list.querySelectorAll('.bonus-item').length === 1) {
+        item.querySelectorAll('input[type=text]').forEach(function (i) { i.value = ''; });
+      } else if (confirm('Видалити цей бонус?')) item.remove();
+    } else if (act === 'up' && item.previousElementSibling) {
+      item.parentNode.insertBefore(item, item.previousElementSibling);
+    } else if (act === 'down' && item.nextElementSibling) {
+      item.parentNode.insertBefore(item.nextElementSibling, item);
+    }
+    renumber();
+  });
+  document.getElementById('addBonus').addEventListener('click', function () {
+    var items = list.querySelectorAll('.bonus-item');
+    var copy = items[items.length - 1].cloneNode(true);
+    copy.querySelectorAll('input[type=text], input[type=file]').forEach(function (i) { i.value = ''; });
+    var cb = copy.querySelector('[data-name=visible]'); if (cb) cb.checked = true;
+    var open = copy.querySelector('.open'); if (open) open.remove();
+    list.appendChild(copy);
+    renumber();
+  });
+  // Попередження, якщо файл більший за ліміт хостингу
+  var max = 2097152;
+  document.getElementById('form').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f && max && f.size > max) {
+      alert('Файл «' + f.name + '» більший за ліміт хостингу (2 МБ). Залийте його через FTP у папку uploads і впишіть шлях у поле.');
+      e.target.value = '';
+    }
+  });
+  var dirty = false;
+  document.getElementById('form').addEventListener('input', function () { dirty = true; });
+  document.getElementById('form').addEventListener('submit', function () { dirty = false; });
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
+
+
+<script>
+/* Демо-режим: замість сервера все зберігається в localStorage цього браузера. */
+(function () {
+  if (!sessionStorage.getItem("lagodymo-demo-auth")) { location.replace("index.html"); return; }
+  var KEY = "lagodymo-demo-content";
+  var form = document.getElementById("form");
+  var list = document.getElementById("bonuses");
+
+  form.querySelectorAll('input[type=file]').forEach(function (f) {
+    f.disabled = true;
+    f.title = "У демо файли не завантажуються";
+  });
+  form.querySelectorAll(".upload").forEach(function (u) {
+    u.insertAdjacentHTML("beforeend", ' <i style="color:#bd2612">(у демо недоступно)</i>');
+  });
+
+  function toLocalInput(iso) {
+    var d = new Date(iso); if (isNaN(d)) return "";
+    var k = new Date(d.toLocaleString("en-US", { timeZone: "Europe/Kyiv" }));
+    function p(n) { return n < 10 ? "0" + n : n; }
+    return k.getFullYear() + "-" + p(k.getMonth() + 1) + "-" + p(k.getDate()) + "T" + p(k.getHours()) + ":" + p(k.getMinutes());
+  }
+  function kyivOffset(local) {
+    var guess = new Date(local + ":00Z");
+    var k = new Date(guess.toLocaleString("en-US", { timeZone: "Europe/Kyiv" }));
+    var u = new Date(guess.toLocaleString("en-US", { timeZone: "UTC" }));
+    var m = Math.round((k - u) / 60000), s = m >= 0 ? "+" : "-"; m = Math.abs(m);
+    return s + String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  }
+  function val(name) { var el = form.elements[name]; return el ? el.value.trim() : ""; }
+  function chk(name) { var el = form.elements[name]; return !!(el && el.checked); }
+  function set(name, v) { var el = form.elements[name]; if (el) el.value = v == null ? "" : v; }
+  function setChk(name, v) { var el = form.elements[name]; if (el) el.checked = v !== false; }
+
+  // Заповнити форму збереженими раніше демо-даними
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+  if (saved) {
+    set("deadline", toLocalInput(saved.deadline));
+    ["timerTitle", "timerEndedText", "badge", "redirectUrl"].forEach(function (k) { set(k, saved[k]); });
+    var r = form.querySelector('input[name=onTimerEnd][value="' + (saved.onTimerEnd || "nothing") + '"]'); if (r) r.checked = true;
+    Object.keys(saved.blocks || {}).forEach(function (k) { setChk("blocks[" + k + "]", saved.blocks[k]); });
+    ["telegram", "instagram", "email"].forEach(function (k) { set("socials[" + k + "]", (saved.socials || {})[k]); });
+    ["privacy", "terms"].forEach(function (k) { set("footer[" + k + "]", (saved.footer || {})[k]); });
+    (saved.days || []).forEach(function (d, i) {
+      setChk("days[" + i + "][visible]", d.visible);
+      ["button", "title", "video", "poster", "slides", "slidesLabel"].forEach(function (k) { set("days[" + i + "][" + k + "]", d[k]); });
+    });
+    var items = list.querySelectorAll(".bonus-item");
+    var proto = items[0];
+    for (var i = 1; i < items.length; i++) items[i].remove();
+    (saved.bonuses && saved.bonuses.length ? saved.bonuses : [{ visible: true, title: "", url: "" }]).forEach(function (b, i) {
+      var item = i === 0 ? proto : proto.cloneNode(true);
+      if (i) list.appendChild(item);
+      item.querySelector("[data-name=title]").value = b.title || "";
+      item.querySelector("[data-name=url]").value = b.url || "";
+      item.querySelector("[data-name=visible]").checked = b.visible !== false;
+      var open = item.querySelector(".open"); if (open) open.remove();
+    });
+    document.getElementById("addBonus").click();
+    list.lastElementChild.remove();
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var c = {};
+    var dl = val("deadline");
+    c.deadline = dl ? dl + ":00" + kyivOffset(dl) : "2027-01-05T23:59:59+02:00";
+    c.timerTitle = val("timerTitle") || "Запис доступний ще:";
+    c.timerEndedText = val("timerEndedText") || "Доступ до запису завершено";
+    c.badge = val("badge");
+    var mode = form.querySelector("input[name=onTimerEnd]:checked");
+    c.onTimerEnd = mode ? mode.value : "nothing";
+    c.redirectUrl = val("redirectUrl");
+    c.blocks = {};
+    ["badge", "photo", "stats", "intro", "timer", "dayButtons", "days", "bonuses", "footer"].forEach(function (k) { c.blocks[k] = chk("blocks[" + k + "]"); });
+    c.socials = {}; ["telegram", "instagram", "email"].forEach(function (k) { c.socials[k] = val("socials[" + k + "]"); });
+    c.footer = {}; ["privacy", "terms"].forEach(function (k) { c.footer[k] = val("footer[" + k + "]"); });
+    c.days = [];
+    for (var i = 0; form.elements["days[" + i + "][title]"]; i++) {
+      c.days.push({
+        visible: chk("days[" + i + "][visible]"),
+        button: val("days[" + i + "][button]"),
+        title: form.elements["days[" + i + "][title]"].value.replace(/\r/g, "").trim(),
+        video: val("days[" + i + "][video]"),
+        poster: val("days[" + i + "][poster]") || "assets/video-thumb.jpg",
+        slides: val("days[" + i + "][slides]"),
+        slidesLabel: val("days[" + i + "][slidesLabel]")
+      });
+    }
+    c.bonuses = [];
+    list.querySelectorAll(".bonus-item").forEach(function (item) {
+      var b = {
+        visible: item.querySelector("[data-name=visible]").checked,
+        title: item.querySelector("[data-name=title]").value.trim(),
+        url: item.querySelector("[data-name=url]").value.trim()
+      };
+      if (b.title || b.url) c.bonuses.push(b);
+    });
+    localStorage.setItem(KEY, JSON.stringify(c));
+    var wrap = form.querySelector(".wrap");
+    var old = wrap.querySelector(".msg"); if (old) old.remove();
+    wrap.querySelector(".top").insertAdjacentHTML("afterend",
+      '<div class="msg ok">Збережено (демо). <a href="../?demo=1" target="_blank" style="color:inherit;font-weight:600">Відкрити сайт з цими змінами ↗</a></div>');
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  var reset = document.createElement("button");
+  reset.type = "button"; reset.textContent = "Скинути демо";
+  reset.addEventListener("click", function () { localStorage.removeItem(KEY); location.reload(); });
+  document.querySelector(".savebar .wrap").appendChild(reset);
+})();
+</script>
+</body></html>

@@ -1,0 +1,55 @@
+{
+  "deadline": "2027-01-05T23:59:59+02:00",
+  "timerTitle": "Запис доступний ще:",
+  "timerEndedText": "Доступ до запису завершено",
+  "onTimerEnd": "nothing",
+  "redirectUrl": "",
+  "badge": "ЗАПИС ІНТЕНСИВУ  ·  21–22 ГРУДНЯ  ·  2 ДНІ",
+  "blocks": {
+    "badge": true,
+    "photo": true,
+    "stats": true,
+    "intro": true,
+    "timer": true,
+    "dayButtons": true,
+    "days": true,
+    "bonuses": true,
+    "footer": true
+  },
+  "socials": {
+    "telegram": "",
+    "instagram": "",
+    "email": ""
+  },
+  "days": [
+    {
+      "visible": true,
+      "button": "ДЕНЬ 1",
+      "title": "День 1. Блог,\nу якому залипають",
+      "video": "",
+      "poster": "assets/video-thumb.jpg",
+      "slides": "",
+      "slidesLabel": "Презентація · День 1"
+    },
+    {
+      "visible": true,
+      "button": "ДЕНЬ 2",
+      "title": "День 2. Блог,\nде хочуть купити",
+      "video": "",
+      "poster": "assets/video-thumb.jpg",
+      "slides": "",
+      "slidesLabel": "Презентація · День 2"
+    }
+  ],
+  "bonuses": [
+    {
+      "visible": true,
+      "title": "Практика: як знайти свою унікальність і суперсилу",
+      "url": ""
+    }
+  ],
+  "footer": {
+    "privacy": "",
+    "terms": ""
+  }
+}
