@@ -76,6 +76,36 @@
   }
   function isFullscreen(frame) { return fsElement() === frame || frame.classList.contains("is-pseudo-fs"); }
 
+  // ---------- Мобільні кнопки по центру: −10 с · пауза · +10 с (видно після дотику) ----------
+  var IS_TOUCH = window.matchMedia && window.matchMedia("(hover: none)").matches;
+  var SKIP_ICON = function (dir) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (dir < 0 ? "M12 5a7 7 0 1 1-7 7" : "M12 5a7 7 0 1 0 7 7") + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="' + (dir < 0 ? "M12 2.5 8.5 5 12 7.5" : "M12 2.5 15.5 5 12 7.5") + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="15.2" text-anchor="middle" font-size="6.5" font-family="Manrope, sans-serif" font-weight="600" fill="currentColor">10</text></svg>';
+  };
+  function addCenterControls(frame, api) {
+    var box = document.createElement("div");
+    box.className = "pc-center";
+    box.innerHTML =
+      (api.canSeek ? '<button type="button" class="pc-center__btn pc-center__skip" data-skip="-10" aria-label="Назад на 10 секунд">' + SKIP_ICON(-1) + '</button>' : '') +
+      '<button type="button" class="pc-center__btn pc-center__play" aria-label="Пауза">' + ICONS.pause + '</button>' +
+      (api.canSeek ? '<button type="button" class="pc-center__btn pc-center__skip" data-skip="10" aria-label="Вперед на 10 секунд">' + SKIP_ICON(1) + '</button>' : '');
+    frame.appendChild(box);
+    var play = $(".pc-center__play", box);
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      api.show();
+      if (!b) { api.hide(); return; }
+      if (b === play) api.toggle();
+      else {
+        api.seekBy(parseFloat(b.getAttribute("data-skip")));
+        b.classList.remove("is-pulse"); void b.offsetWidth; b.classList.add("is-pulse");
+      }
+    });
+    return function update(playing) {
+      play.innerHTML = playing ? ICONS.pause : ICONS.play;
+      play.setAttribute("aria-label", playing ? "Пауза" : "Відтворити");
+    };
+  }
+
   // ---------- YouTube без перемотування ----------
   var ytApi = null;
   function loadYouTubeApi() {
@@ -236,6 +266,7 @@
               }
               playBtn.innerHTML = playing ? ICONS.pause : ICONS.play;
               playBtn.setAttribute("aria-label", playing ? "Пауза" : "Відтворити");
+              updateCenter(playing);
             },
             onPlaybackRateChange: function () { rate = player.getPlaybackRate(); paintRate(); }
           }
@@ -265,7 +296,13 @@
     }
     cover.addEventListener("click", play);
     playBtn.addEventListener("click", toggle);
-    shield.addEventListener("click", function () { if (!menu.hidden) closeMenu(); else toggle(); });
+    shield.addEventListener("click", function () {
+      if (!menu.hidden) { closeMenu(); return; }
+      if (!IS_TOUCH) { toggle(); return; }
+      // На телефоні дотик показує / ховає кнопки, а не ставить на паузу
+      if (frame.classList.contains("is-idle") || !frame.classList.contains("is-touched")) showControls();
+      else hideControls();
+    });
     document.addEventListener("player:play", function (e) { if (e.detail !== frame && player && ready && playing) player.pauseVideo(); });
     document.addEventListener("play", function (e) { if (e.target.tagName === "VIDEO" && player && ready && playing) player.pauseVideo(); }, true);
 
@@ -290,13 +327,22 @@
     frame.addEventListener("fschange", onFs);
 
     var hideId;
-    function showControls() { frame.classList.remove("is-idle"); scheduleHide(); }
+    function showControls() { frame.classList.remove("is-idle"); frame.classList.add("is-touched"); scheduleHide(); }
+    function hideControls() { if (playing && menu.hidden) { clearTimeout(hideId); frame.classList.add("is-idle"); } }
     function scheduleHide() {
       clearTimeout(hideId);
       hideId = setTimeout(function () { if (playing && menu.hidden) frame.classList.add("is-idle"); }, 2600);
     }
-    ["mousemove", "touchstart", "focusin"].forEach(function (ev) {
+    (IS_TOUCH ? ["focusin"] : ["mousemove", "focusin"]).forEach(function (ev) {
       frame.addEventListener(ev, showControls, { passive: true });
+    });
+    bar.addEventListener("touchstart", showControls, { passive: true });
+    var updateCenter = addCenterControls(frame, {
+      canSeek: !noSeek,
+      toggle: toggle,
+      seekBy: seekBy,
+      show: showControls,
+      hide: hideControls
     });
     frame.tabIndex = -1;
     frame.addEventListener("keydown", function (e) {
@@ -425,17 +471,24 @@
     function toggle() { if (video.paused || video.ended) video.play(); else video.pause(); }
     cover.addEventListener("click", function () { video.play(); });
     playBtn.addEventListener("click", toggle);
-    video.addEventListener("click", function () { if (!menu.hidden) closeMenu(); else toggle(); });
+    video.addEventListener("click", function () {
+      if (!menu.hidden) { closeMenu(); return; }
+      if (!IS_TOUCH) { toggle(); return; }
+      if (frame.classList.contains("is-idle") || !frame.classList.contains("is-touched")) showControls();
+      else hideControls();
+    });
 
     video.addEventListener("play", function () {
       cover.hidden = true;
       frame.classList.add("is-started");
       playBtn.innerHTML = ICONS.pause; playBtn.setAttribute("aria-label", "Пауза");
+      if (updateCenter) updateCenter(true);
       $all("video").forEach(function (v) { if (v !== video) v.pause(); });
       scheduleHide();
     });
     video.addEventListener("pause", function () {
       playBtn.innerHTML = ICONS.play; playBtn.setAttribute("aria-label", "Відтворити");
+      if (updateCenter) updateCenter(false);
       showControls();
     });
 
@@ -498,19 +551,32 @@
     frame.addEventListener("fschange", onFs);
 
     // Панель ховається під час перегляду, з'являється від руху чи дотику
-    var hideId;
+    var hideId, updateCenter = null;
     function showControls() {
       frame.classList.remove("is-idle");
+      frame.classList.add("is-touched");
       scheduleHide();
     }
+    function hideControls() { if (!video.paused && menu.hidden) { clearTimeout(hideId); frame.classList.add("is-idle"); } }
     function scheduleHide() {
       clearTimeout(hideId);
       hideId = setTimeout(function () {
         if (!video.paused && menu.hidden) frame.classList.add("is-idle");
       }, 2600);
     }
-    ["mousemove", "touchstart", "focusin"].forEach(function (ev) {
+    (IS_TOUCH ? ["focusin"] : ["mousemove", "focusin"]).forEach(function (ev) {
       frame.addEventListener(ev, showControls, { passive: true });
+    });
+    bar.addEventListener("touchstart", showControls, { passive: true });
+    updateCenter = addCenterControls(frame, {
+      canSeek: !opts.noSeek,
+      toggle: toggle,
+      seekBy: function (sec) {
+        if (opts.noSeek) return;
+        video.currentTime = Math.max(0, Math.min(video.duration || 0, video.currentTime + sec));
+      },
+      show: showControls,
+      hide: hideControls
     });
 
     // Клавіатура

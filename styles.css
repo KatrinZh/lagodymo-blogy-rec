@@ -953,3 +953,49 @@ a[aria-disabled="true"] .pill-link__arrow { opacity: .35; }
 .player__frame.is-pseudo-fs { position: fixed; inset: 0; z-index: 1000; width: 100vw; height: 100vh; height: 100dvh; background: #000; }
 .has-pseudo-fs, .has-pseudo-fs body { overflow: hidden; }
 .has-pseudo-fs .reveal { transform: none !important; }
+
+/* ---------- Мобільні кнопки по центру плеєра ---------- */
+.pc-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  gap: 28px;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+@media (hover: none) {
+  .pc-center { display: flex; }
+  .player__frame.is-started:not(.is-idle) .pc-center { opacity: 1; pointer-events: auto; }
+  .player__frame.is-started:not(.is-idle)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: rgba(0, 0, 0, .25);
+    pointer-events: none;
+  }
+}
+.pc-center__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .35);
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pc-center__btn svg { width: 30px; height: 30px; }
+.pc-center__play { width: 60px; height: 60px; }
+.pc-center__play svg { width: 34px; height: 34px; }
+.pc-center__btn.is-pulse { animation: skip-pulse .35s ease-out; }
+@keyframes skip-pulse { 50% { transform: scale(.86); background: rgba(189, 38, 18, .6); } }
