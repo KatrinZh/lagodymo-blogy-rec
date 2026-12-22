@@ -15,7 +15,6 @@
   --red-dark: #a82010;
   --ink: #252522;
   --text: #393936;
-  --muted: #6f6f6e;
   --line: #dfdfdf;
   --soft: #f8f8f8;
 }
@@ -39,8 +38,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .card.open { border-color: var(--red); padding-bottom: 20px; }
 .head { cursor: pointer; }
 .label { margin: 0 0 6px; color: var(--red); font-weight: 600; }
-h2 { margin: 0 0 6px; color: var(--ink); font-size: 20px; line-height: 28px; font-weight: 600; }
-.hint { margin: 0; color: var(--muted); }
+h2 { margin: 0; color: var(--ink); font-size: 20px; line-height: 28px; font-weight: 600; }
 .actions { display: flex; justify-content: space-between; align-items: center; }
 .copy { display: flex; align-items: center; gap: 8px; min-height: 48px; padding-right: 12px; color: var(--red); font-weight: 600; }
 .toggle { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -12px; }
@@ -58,7 +56,7 @@ h2 { margin: 0 0 6px; color: var(--ink); font-size: 20px; line-height: 28px; fon
 @media (min-width: 640px) {
   .card, .card.open { padding: 24px; }
   .head { position: relative; }
-  .label, h2, .hint { padding-right: 200px; }
+  .label, h2 { padding-right: 200px; }
   .actions { position: absolute; top: -12px; right: 0; gap: 8px; }
   .body { margin-top: 20px; }
   .prompt { padding: 24px 24px 48px; }
@@ -91,7 +89,6 @@ h2 { margin: 0 0 6px; color: var(--ink); font-size: 20px; line-height: 28px; fon
     <div class="head">
       <p class="label">Промпт 1</p>
       <h2>5 помилок у ваших рілсах</h2>
-      <p class="hint">Знаходить 5 помилок, через які ваші рілси гортають.</p>
       <div class="actions">
         <button class="copy" type="button" data-copy>
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13.125 13.125H16.875V3.125H6.875V6.875M3.125 6.875H13.125V16.875H3.125V6.875Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#BD2612"/></svg>
@@ -167,7 +164,6 @@ h2 { margin: 0 0 6px; color: var(--ink); font-size: 20px; line-height: 28px; fon
     <div class="head">
       <p class="label">Промпт 2</p>
       <h2>Продавальна карусель</h2>
-      <p class="hint">Веде від теми до готової каруселі.</p>
       <div class="actions">
         <button class="copy" type="button" data-copy>
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13.125 13.125H16.875V3.125H6.875V6.875M3.125 6.875H13.125V16.875H3.125V6.875Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#BD2612"/></svg>
