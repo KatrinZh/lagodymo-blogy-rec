@@ -32,11 +32,11 @@
       "slidesLabel": "Презентація · День 1"
     },
     {
-      "visible": false,
+      "visible": true,
       "button": "ДЕНЬ 2",
       "title": "День 2. Блог,\nде хочуть купити",
-      "video": "",
-      "poster": "assets/video-thumb.webp",
+      "video": "https://youtube.com/live/4LzO3dXxbVY?feature=share",
+      "poster": "assets/day2-cover.webp",
       "slides": "",
       "slidesLabel": "Презентація · День 2"
     }
