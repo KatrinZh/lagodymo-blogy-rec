@@ -1,0 +1,62 @@
+{
+  "deadline": "2027-01-05T23:59:59+02:00",
+  "timerTitle": "Запис доступний ще:",
+  "timerEndedText": "Доступ до запису завершено",
+  "onTimerEnd": "nothing",
+  "redirectUrl": "",
+  "badge": "ЗАПИС ІНТЕНСИВУ  ·  14 ДНІВ",
+  "blocks": {
+    "badge": true,
+    "photo": true,
+    "stats": true,
+    "intro": true,
+    "timer": true,
+    "dayButtons": true,
+    "days": true,
+    "practice": true,
+    "footer": true
+  },
+  "socials": {
+    "telegram": "",
+    "instagram": "",
+    "email": ""
+  },
+  "days": [
+    {
+      "visible": true,
+      "button": "ДЕНЬ 1",
+      "title": "День 1. Блог,\nу якому залипають",
+      "video": "https://youtube.com/live/L9Mv9q6QW68",
+      "poster": "assets/day1-cover.webp",
+      "slides": "https://drive.google.com/file/d/1s_7EBB9kvj3ZYonY6xlm1dm2V4L2kZed/view?usp=drive_link",
+      "slidesLabel": "Презентація · День 1"
+    },
+    {
+      "visible": true,
+      "button": "ДЕНЬ 2",
+      "title": "День 2. Блог,\nде хочуть купити",
+      "video": "https://youtube.com/live/4LzO3dXxbVY?feature=share",
+      "poster": "assets/day2-cover.webp",
+      "slides": "",
+      "slidesLabel": "Презентація · День 2"
+    }
+  ],
+  "footer": {
+    "privacy": "",
+    "terms": ""
+  },
+  "practice": {
+    "visible": true,
+    "video": "assets/practice.mp4",
+    "poster": "assets/practice-poster.webp",
+    "unlockSeconds": 60,
+    "pdf": "https://drive.google.com/file/d/1w5_zVyRkseVf9yoJovDvJNp4Tvl1yUiZ/view?usp=drive_link",
+    "prompts": {
+      "p1": "",
+      "p2": "",
+      "money1": "",
+      "money2": ""
+    },
+    "ratio": "9 / 16"
+  }
+}
