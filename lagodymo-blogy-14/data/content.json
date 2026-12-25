@@ -1,6 +1,6 @@
 {
   "accessDays": 14,
-  "withoutCode": "closed",
+  "withoutCode": "firstOpen",
   "timerTitle": "Запис доступний ще:",
   "onTimerEnd": "change",
   "redirectUrl": "",
