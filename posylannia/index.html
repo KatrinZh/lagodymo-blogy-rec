@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Особисте посилання на запис</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Tenor+Sans&display=swap" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { padding: 32px 16px; background: #f2f2f2; color: #252522; font: 16px/24px Manrope, system-ui, sans-serif; }
+    main { display: grid; gap: 20px; max-width: 480px; margin: 0 auto; }
+    h1 { font: 400 28px/34px "Tenor Sans", serif; }
+    label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+    input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #a3a3a2; border-radius: 0; background: #fff; color: inherit; font: 400 16px/24px Manrope, system-ui, sans-serif; }
+    .result { display: grid; gap: 12px; padding: 20px 16px; background: #fff; border: 1px solid #dfdfdf; }
+    .link { font-weight: 600; overflow-wrap: anywhere; user-select: all; }
+    button { min-height: 52px; border: 0; background: #bd2612; color: #fff; font: 600 16px/24px Manrope, system-ui, sans-serif; cursor: pointer; }
+    button:hover { background: #a82010; }
+    :focus-visible { outline: 2px solid #252522; outline-offset: 2px; }
+    .error { color: #bd2612; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Особисте посилання на запис</h1>
+  <label>Адреса сайту
+    <input id="site" type="url" placeholder="https://" />
+  </label>
+  <label>Коли людина купила
+    <input id="date" type="datetime-local" />
+  </label>
+  <section class="result" aria-live="polite">
+    <p class="link" id="link"></p>
+    <p id="until"></p>
+    <button id="copy" type="button">Скопіювати посилання</button>
+  </section>
+</main>
+<script src="../lagodymo-blogy-14/access.js"></script>
+<script>
+  (function () {
+    "use strict";
+    var DAYS = 14;
+    var $ = function (id) { return document.getElementById(id); };
+    var site = $("site"), date = $("date"), link = $("link"), until = $("until"), copy = $("copy");
+
+    try { site.value = localStorage.getItem("posylannia-site") || ""; } catch (e) {}
+    if (!site.value && location.protocol !== "file:") site.value = new URL("../lagodymo-blogy-14/", location.href.replace(/\/?(index\.html)?([?#].*)?$/, "/")).href;
+
+    var now = new Date();
+    date.value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+    function update() {
+      var bought = new Date(date.value).getTime();
+      var code = Access.encode(bought);
+      var url = null;
+      try { url = new URL(site.value.trim()); } catch (e) {}
+      var error = !url || !/^https?:$/.test(url.protocol) ? "Впиши адресу сайту, починаючи з https://" : !code ? "Обери дату покупки" : "";
+      copy.hidden = !!error;
+      until.className = error ? "error" : "";
+      if (error) { link.textContent = ""; until.textContent = error; return; }
+      try { localStorage.setItem("posylannia-site", site.value.trim()); } catch (e) {}
+      url.search = "?k=" + code;
+      url.hash = "";
+      link.textContent = url.href;
+      until.textContent = "Запис буде відкритий до " + new Date(bought + DAYS * Access.DAY).toLocaleString("uk-UA", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+    site.addEventListener("input", update);
+    date.addEventListener("input", update);
+    copy.addEventListener("click", function () {
+      navigator.clipboard.writeText(link.textContent).then(function () {
+        copy.textContent = "Скопійовано";
+        setTimeout(function () { copy.textContent = "Скопіювати посилання"; }, 1500);
+      }, function () { getSelection().selectAllChildren(link); });
+    });
+    update();
+  })();
+</script>
+</body>
+</html>
